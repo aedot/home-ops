@@ -67,7 +67,7 @@ spec:
           app:
             image:
               repository: ghcr.io/codewithcj/sparkyfitness-frontend
-              tag: v1.12.1@sha256:c4e0769cece9ee70439b86cc457bed14d543edebab7502cd0c5d67174eb11f57
+              tag: v1.13.1@sha256:5335818c23b1ebe20c81aa265389d9d9db587ed0eb5c9c99fceb0682bc1bcbaa
             env:
               PROMETHEUS_ENABLED: "true"
               SPARKY_FITNESS_LOG_LEVEL: debug
