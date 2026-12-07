@@ -26,7 +26,8 @@ spec:
               APP_URL: https://bookorbit.${SECRET_DOMAIN}
               # sso resolves to the internal gateway address, which production mode otherwise rejects
               OIDC_ALLOW_LOCAL_ISSUERS: "true"
-              DISABLE_LOCAL_AUTH: true
+              # the app exits at startup if this is true without a superuser linked to OIDC
+              DISABLE_LOCAL_AUTH: "true"
               BOOKORBIT_FIX_PERMISSIONS: "false"
               DATABASE_URL:
                 valueFrom:
