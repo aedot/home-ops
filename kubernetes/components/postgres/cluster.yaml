@@ -13,7 +13,7 @@ metadata:
     cnpg.io/skipEmptyWalArchiveCheck: enabled
 spec:
   instances: ${PG_INSTANCES:=3}
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:568fb1ed325658787eb49ab86c7ea23d81e7212046b496caa6ecec9f1c5bfa98
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:87410acf3cfd84910d3e878715a366648502adb72789aa404ecc556c26c4e990
   primaryUpdateStrategy: unsupervised
   enableSuperuserAccess: ${PG_SUPERUSER:=false}
   affinity:
