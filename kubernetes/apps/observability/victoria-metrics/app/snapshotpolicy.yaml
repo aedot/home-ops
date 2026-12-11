@@ -11,8 +11,7 @@ spec:
     enabled: true
   mover:
     podSecurityContext:
-      runAsUser: 65534
-      runAsGroup: 65534
+      fsGroup: 65534
   repository:
     kind: ClusterRepository
     name: nas
@@ -41,8 +40,7 @@ spec:
     enabled: true
   mover:
     podSecurityContext:
-      runAsUser: 65534
-      runAsGroup: 65534
+      fsGroup: 65534
   repository:
     kind: ClusterRepository
     name: nas
