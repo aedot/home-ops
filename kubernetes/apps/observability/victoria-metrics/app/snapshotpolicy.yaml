@@ -35,17 +35,24 @@ kind: SnapshotPolicy
 metadata:
   name: vlsingle
 spec:
+  compression:
+    compressor: zstd
+  credentialProjection:
+    enabled: true
   mover:
-    securityContext:
+    podSecurityContext:
       runAsUser: 65534
       runAsGroup: 65534
   repository:
     kind: ClusterRepository
     name: nas
+  retention:
+    keepLatest: 3
+    keepDaily: 7
+    keepWeekly: 4
   sources:
     - pvc:
         name: vlsingle-victoria-metrics
-      sourcePathOverride: /pvc/vlsingle
   verification:
     quick:
       schedule:
