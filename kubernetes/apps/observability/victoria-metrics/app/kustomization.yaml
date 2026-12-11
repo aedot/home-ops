@@ -12,6 +12,7 @@ resources:
   - ./scrapeconfig.yaml
   - ./snapshotpolicy.yaml
   - ./snapshotschedule.yaml
+  - ./vmrule.yaml
 configMapGenerator:
   - name: flux-metrics-configmap
     files:
