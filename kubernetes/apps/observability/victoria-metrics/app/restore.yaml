@@ -8,9 +8,6 @@ spec:
   mover:
     podSecurityContext:
       fsGroup: 65534
-    securityContext:
-      runAsUser: 65534
-      runAsGroup: 65534
   policy:
     onMissingSnapshot: Continue
   source:
@@ -31,9 +28,6 @@ spec:
   mover:
     podSecurityContext:
       fsGroup: 65534
-    securityContext:
-      runAsUser: 65534
-      runAsGroup: 65534
   policy:
     onMissingSnapshot: Continue
   source:
