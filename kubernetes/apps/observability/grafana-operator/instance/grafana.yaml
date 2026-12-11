@@ -31,9 +31,11 @@ spec:
     news:
       news_feed_enabled: "false"
     plugins:
+      disable_plugins: grafana-exploretraces-app,grafana-lokiexplore-app,grafana-metricsdrilldown-app,grafana-pyroscope-app
       plugin_admin_enabled: "false"
       # The bundled plugins live on a read-only filesystem. The preinstall auto-update stops
       # them, then fails to delete the old copy, leaving them unregistered.
+      preinstall: victoriametrics-logs-datasource@0.34.0
       preinstall_auto_update: "false"
     security:
       angular_support_enabled: "true"

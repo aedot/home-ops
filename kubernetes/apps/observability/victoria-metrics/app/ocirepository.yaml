@@ -3,13 +3,13 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: victoria-logs
+  name: victoria-metrics
 spec:
   interval: 15m
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 0.13.14
-    digest: sha256:6e3f7c02490cf0b466fde00ce10ca4ab11bcfa4f349bc03285b827343b3fca0e
-  url: oci://ghcr.io/victoriametrics/helm-charts/victoria-logs-single
+    tag: 0.100.2
+    digest: sha256:10048f346ee832f80c363a91db88ab5ef874db20f2ba7f4875fee5be9ca47245
+  url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack

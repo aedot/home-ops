@@ -34,7 +34,7 @@ releases:
     inherit:
       - template: default
 
-  - name: kube-prometheus-stack
+  - name: prometheus-operator-crds
     namespace: observability
     inherit:
       - template: default

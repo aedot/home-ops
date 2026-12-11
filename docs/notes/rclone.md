@@ -47,7 +47,7 @@ This script will grab a ZFS snapshot, rclone sync that to the remote bucket, and
 
 The cluster scrapes the NAS node-exporter (`yemoja.internal:9100`). The script above writes a timestamp after each
 successful upload so `OffsiteBackupStale` (36h) and `OffsiteBackupMetricMissing` (12h) in
-`kubernetes/apps/observability/kube-prometheus-stack/app/prometheusrule.yaml` can fire when it stops.
+`kubernetes/apps/observability/victoria-metrics/app/prometheusrule.yaml` can fire when it stops.
 Adjust the 36h threshold if the script runs less often than daily.
 
 node-exporter only serves the file if it is started with the textfile directory flag, which is off by default:
