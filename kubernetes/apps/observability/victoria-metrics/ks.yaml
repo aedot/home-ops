@@ -26,3 +26,27 @@ spec:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: victoria-metrics
+      namespace: observability
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: victoria-metrics-rules
+spec:
+  # The VM operator CRDs come with the victoria-metrics chart, so the rules apply after it.
+  dependsOn:
+    - name: victoria-metrics
+  interval: 1h
+  path: ./kubernetes/apps/observability/victoria-metrics/rules
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: observability
+  wait: false
