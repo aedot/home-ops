@@ -13,7 +13,7 @@ How the pieces fit together. For day-to-day commands and conventions see [AGENTS
 | Secrets | SOPS + age for bootstrap secrets, External Secrets with Bitwarden Secrets Manager at runtime | `kubernetes/apps/external-secrets` |
 | Data services | CloudNativePG (per-app clusters), Dragonfly operator, Mosquitto | `kubernetes/components`, `kubernetes/apps/dbms`, `kubernetes/apps/cnpg-system` |
 | Backups | kopiur (PVCs to a Kopia repo on the NAS), Barman to Cloudflare R2 (Postgres), logical dumps to NFS | `kubernetes/apps/kopiur-system`, `kubernetes/components` |
-| Observability | kube-prometheus-stack, Grafana (operator), VictoriaLogs, Fluent Bit, Gatus, exporters | `kubernetes/apps/observability` |
+| Observability | victoria-metrics-k8s-stack (VictoriaMetrics, VictoriaLogs, vmalert, Alertmanager), Grafana (operator), Fluent Bit, Gatus, exporters | `kubernetes/apps/observability` |
 | Upgrades | Renovate PRs; `tuppr` rolls Talos and Kubernetes upgrades gated on Longhorn and kopiur health | `kubernetes/apps/system-upgrade` |
 | CI | GitHub Actions (zizmor, image-pull) with an in-cluster runner scale set | `.github/workflows`, `kubernetes/apps/actions-runner-system` |
 

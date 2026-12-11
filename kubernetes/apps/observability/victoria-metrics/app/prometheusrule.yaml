@@ -3,7 +3,7 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: kube-prometheus-stack-additional
+  name: victoria-metrics-additional
 spec:
   groups:
     - name: offsite-backup.rules
@@ -19,40 +19,33 @@ spec:
               The last successful rclone upload of the Kopia repository to R2 was more than 36 hours ago.
           labels:
             severity: critical
-
         - alert: OffsiteBackupFailed
           expr: |-
             rclone_r2_last_exit_code != 0
           for: 15m
           annotations:
             summary: >-
-              The last rclone upload of the Kopia repository to R2 exited with code {{ $value }}. Code 7 usually
-              means the --max-delete guard tripped; see the User Script output on the NAS.
+              The last rclone upload of the Kopia repository to R2 exited with code {{ $value }}. Code 7 usually means the --max-delete guard tripped; see the User Script output on the NAS.
           labels:
             severity: warning
-
         - alert: OffsiteBackupDrift
           expr: |-
             rclone_r2_remote_extra_objects > clamp_min(0.02 * rclone_r2_source_objects, 100)
           for: 15m
           annotations:
             summary: >-
-              The R2 bucket holds {{ $value }} more objects than the Kopia repository on the NAS after a clean
-              sync. Deletions are not reaching R2.
+              The R2 bucket holds {{ $value }} more objects than the Kopia repository on the NAS after a clean sync. Deletions are not reaching R2.
           labels:
             severity: warning
-
         - alert: OffsiteBackupMetricMissing
           expr: |-
             absent(rclone_r2_last_success_timestamp_seconds)
           for: 12h
           annotations:
             summary: >-
-              No rclone_r2_last_success_timestamp_seconds metric from the NAS for 12 hours. The User Script has not
-              written its heartbeat file, or the node-exporter textfile directory is not being read.
+              No rclone_r2_last_success_timestamp_seconds metric from the NAS for 12 hours. The User Script has not written its heartbeat file, or the node-exporter textfile directory is not being read.
           labels:
             severity: warning
-
     - name: cert-manager.rules
       rules:
         # Certificates here are short-lived (Let's Encrypt `shortlived` profile, 7d internal
@@ -66,7 +59,6 @@ spec:
               Certificate {{ $labels.namespace }}/{{ $labels.name }} is more than 6 hours past its renewal time. cert-manager is failing to renew it.
           labels:
             severity: critical
-
         - alert: CertificateExpiringSoon
           expr: |-
             certmanager_certificate_expiration_timestamp_seconds - time() < 12 * 3600
@@ -76,7 +68,6 @@ spec:
               Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 12 hours.
           labels:
             severity: critical
-
         - alert: CertificateNotReady
           expr: |-
             max by (namespace, name) (certmanager_certificate_ready_status{condition="False"}) == 1
@@ -84,38 +75,5 @@ spec:
           annotations:
             summary: >-
               Certificate {{ $labels.namespace }}/{{ $labels.name }} has not been Ready for 30 minutes.
-          labels:
-            severity: critical
-
-    - name: dockerhub.rules
-      rules:
-        - alert: DockerhubRateLimitRisk
-          expr: |-
-            count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
-          annotations:
-            summary: >-
-              There are {{ $value }} containers pulling from Dockerhub. This may lead to rate limiting.
-          labels:
-            severity: critical
-
-    - name: oom.rules
-      rules:
-        - alert: OomKilled
-          expr: |-
-            (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
-          annotations:
-            summary: >-
-              Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been OOMKilled {{ $value }} times in the last 10 minutes.
-          labels:
-            severity: critical
-
-    - name: zfs.rules
-      rules:
-        - alert: ZfsUnexpectedPoolState
-          expr: |-
-            node_zfs_zpool_state{state!="online"} > 0
-          annotations:
-            summary: >-
-              ZFS pool {{ $labels.zpool }} is {{ $labels.state }} on instance {{ $labels.instance }}
           labels:
             severity: critical
