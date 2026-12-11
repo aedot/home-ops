@@ -98,7 +98,7 @@ Two ExternalDNS instances: **internal** (UniFi, gateway `envoy-internal`) and **
 
 ### Talos Configuration
 
-Node OS config lives in `talos/` as Jinja templates (`cluster.yaml.j2`, `controlplane.yaml.j2`, `networking.yaml.j2`, `nodes/<ip>.yaml.j2`) merged by `just talos render-config`. Secrets use `sops://<path>` tokens resolved by `scripts/sops-inject.sh` from `talos/talsecret.sops.yaml`. OS and Kubernetes upgrades are driven by `tuppr` from `kubernetes/apps/system-upgrade/tuppr/upgrades/`.
+Node OS config lives in `talos/` as Jinja templates (`cluster.yaml.j2`, `controlplane.yaml.j2`, `nodes/<role>/<ip>.yaml.j2`) merged by `just talos render-config`; the role is the node file's directory. See `talos/README.md`. Secrets use `sops://<path>` tokens resolved by `scripts/sops-inject.sh` from `talos/talsecret.sops.yaml`. OS and Kubernetes upgrades are driven by `tuppr` from `kubernetes/apps/system-upgrade/tuppr/upgrades/`.
 
 ## CI (GitHub Actions)
 

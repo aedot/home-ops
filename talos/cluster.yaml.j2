@@ -8,13 +8,42 @@ machine:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
+  # talos-logs-relay listens here on the host network.
+  logging:
+    destinations:
+      - endpoint: tcp://127.0.0.1:6050/
+        format: json_lines
+        extraTags:
+          node: {{ node }}
 cluster:
-  clusterName: k8s
-  controlPlane:
-    endpoint: https://k8s.internal:6443
-  ca:
-    crt: sops://certs.k8s.crt
   token: sops://secrets.bootstraptoken
+---
+# Single-member active-backup bond over the NIC aliased per-node (see nodes/*).
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links:
+  - bond0mem0
+bondMode: active-backup
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+clientIdentifier: mac
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.40 # IoT VLAN
+vlanID: 40
+parent: bond0
+mtu: 1500
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.50 # Vpn VLAN
+vlanID: 50
+parent: bond0
+mtu: 1500
 ---
 apiVersion: v1alpha1
 kind: ResolverConfig
@@ -23,7 +52,7 @@ hostDNS:
   forwardKubeDNSToHost: true # Requires Cilium socketLB features
   resolveMemberNames: true
 searchDomains:
-  disableDefault: true # 1.14 derives search domains from the hostname FQDN; keep node resolv.conf clean
+  domains: []
 nameservers:
   - address: 172.24.20.21
   - address: 172.24.20.22
@@ -41,7 +70,7 @@ clusterSecret: sops://cluster.secret
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/{{ ENV.SCHEMATIC }}:v1.14.8
+  image: factory.talos.dev/metal-installer/{{ schematic }}:v1.14.8
 provisioning:
   wipe: false
 ---
@@ -57,6 +86,11 @@ apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: talos-logs-relay
+url: tcp://127.0.0.1:6050/
 ---
 # Longhorn v2 (SPDK) block disk (v2-only cluster).
 apiVersion: v1alpha1
@@ -87,6 +121,11 @@ ntp:
     - time.cloudflare.com
 ---
 apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: k8s
+endpoint: https://k8s.internal:6443
+---
+apiVersion: v1alpha1
 kind: KubeNetworkConfig
 dnsDomain: cluster.local
 podSubnets:
@@ -115,28 +154,23 @@ kind: KubeletConfig
 image: ghcr.io/siderolabs/kubelet:v1.37.4
 defaultRuntimeSeccompProfileEnabled: true
 config:
-  kubeReserved:
-    cpu: 200m
-    memory: 1Gi
-  systemReserved:
-    cpu: 200m
-    memory: 512Mi
   serializeImagePulls: false
   imageMaximumGCAge: 168h
   maxParallelImagePulls: 3
   shutdownGracePeriod: 90s
+  shutdownGracePeriodCriticalPods: 60s
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
 params:
-  fs.inotify.max_user_watches: "1048576"      # Watchdog
   fs.inotify.max_user_instances: "8192"       # Watchdog
+  fs.inotify.max_user_watches: "1048576"      # Watchdog
   net.core.default_qdisc: fq                  # 10Gb/s
-  net.core.somaxconn: "8192"                  # Raise listen backlog for burst handling
   net.core.netdev_max_backlog: "16384"        # Raise kernel ingress queue depth
   net.core.rmem_max: "67108864"               # 10Gb/s | Cloudflared / QUIC
+  net.core.somaxconn: "8192"                  # Raise listen backlog for burst handling
   net.core.wmem_max: "67108864"               # 10Gb/s | Cloudflared / QUIC
   net.ipv4.neigh.default.gc_thresh1: "4096"   # Prevent ARP cache overflows
   net.ipv4.neigh.default.gc_thresh2: "8192"   # Prevent ARP cache overflows
@@ -148,11 +182,12 @@ params:
   net.ipv4.tcp_mtu_probing: "1"               # 10Gb/s | Jumbo frames
   net.ipv4.tcp_notsent_lowat: "131072"        # Limit unsent data queued per socket
   net.ipv4.tcp_rmem: 4096 87380 33554432      # 10Gb/s
-  net.ipv4.tcp_wmem: 4096 65536 33554432      # 10Gb/s
   net.ipv4.tcp_slow_start_after_idle: "0"     # Keep cwnd after idle (long-lived connections)
   net.ipv4.tcp_window_scaling: "1"            # 10Gb/s
-  sunrpc.tcp_slot_table_entries: "128"        # 10Gb/s | NFS
+  net.ipv4.tcp_wmem: 4096 65536 33554432      # 10Gb/s
+  net/ipv6/conf/bond0.40/disable_ipv6: "1"    # Keep the host off IPv6 on the IoT segment
   sunrpc.tcp_max_slot_table_entries: "128"    # 10Gb/s | NFS
+  sunrpc.tcp_slot_table_entries: "128"        # 10Gb/s | NFS
   user.max_user_namespaces: "11255"           # User Namespaces
   vm.dirty_background_bytes: "268435456"      # 256MiB | Byte-based writeback start; protect etcd fdatasync on shared NVMe
   vm.dirty_bytes: "536870912"                 # 512MiB | Cap dirty buildup (ratio 5%/20% on 32GB RAM would allow multi-GB flush storms)

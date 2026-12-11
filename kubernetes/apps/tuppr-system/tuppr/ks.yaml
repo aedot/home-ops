@@ -6,13 +6,13 @@ metadata:
   name: tuppr
 spec:
   interval: 1h
-  path: ./kubernetes/apps/system-upgrade/tuppr/app
+  path: ./kubernetes/apps/tuppr-system/tuppr/app
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: system-upgrade
+  targetNamespace: tuppr-system
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -22,11 +22,11 @@ spec:
   dependsOn:
     - name: tuppr
   interval: 1h
-  path: ./kubernetes/apps/system-upgrade/tuppr/upgrades
+  path: ./kubernetes/apps/tuppr-system/tuppr/upgrades
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: system-upgrade
+  targetNamespace: tuppr-system
   wait: false
