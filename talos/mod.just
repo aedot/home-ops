@@ -17,12 +17,12 @@ apply-node node *args:
 render-config node:
     #!/usr/bin/env bash
     set -euo pipefail
-    TYPE="$(just talos machine-type {{ node }})"
-    export SCHEMATIC="$(just talos schematic-id)"
-    talosctl machineconfig patch <(just template "{{ source_directory() }}/cluster.yaml.j2") \
-        -p @<(just template "{{ source_directory() }}/networking.yaml.j2") \
-        -p @<(just template "{{ source_directory() }}/nodes/{{ node }}.yaml.j2") \
-        -p @<(just template "{{ source_directory() }}/${TYPE}.yaml.j2")
+    NODE_FILE="$(just talos node-file {{ node }})"
+    ROLE="$(basename "$(dirname "$NODE_FILE")")"
+    SCHEMATIC="$(just talos schematic-id)"
+    talosctl machineconfig patch <(just template "{{ source_directory() }}/cluster.yaml.j2" --strict -D "schematic=$SCHEMATIC" -D "node={{ node }}") \
+        -p @<(just template "{{ source_directory() }}/$ROLE.yaml.j2" --strict) \
+        -p @<(just template "$NODE_FILE" --strict)
 
 [doc('Validate the merged Talos machine config for a node')]
 [group('talos')]
@@ -87,7 +87,7 @@ upgrade-k8s:
 [doc('Upgrade Talos on a single node to the installer image in cluster.yaml.j2')]
 [group('talos')]
 upgrade-node node *args:
-    talosctl -n {{ node }} upgrade -i "$(just talos machine-image)" -m powercycle --timeout=10m {{ args }}
+    talosctl -n {{ node }} upgrade -i "$(just talos machine-image {{ node }})" -m powercycle --timeout=10m {{ args }}
 
 [doc('Generate a Talos factory schematic ID from schematic.yaml.j2')]
 [group('talos')]
@@ -95,9 +95,13 @@ schematic-id:
     curl -sX POST --data-binary @<(just template "{{ source_directory() }}/schematic.yaml.j2") "https://factory.talos.dev/schematics" | jq -r '.id'
 
 [private]
-machine-type node:
-    just template "{{ source_directory() }}/nodes/{{ node }}.yaml.j2" | yq -r -e 'select(.machine) | .machine.type'
+node-file node:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    FILES=("{{ source_directory() }}"/nodes/*/"{{ node }}.yaml.j2")
+    [[ ${#FILES[@]} -eq 1 && -f "${FILES[0]}" ]] || { echo "no unique node file for {{ node }} under nodes/<role>/" >&2; exit 1; }
+    echo "${FILES[0]}"
 
 [private]
-machine-image:
-    SCHEMATIC="$(just talos schematic-id)" just template "{{ source_directory() }}/cluster.yaml.j2" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
+machine-image node:
+    SCHEMATIC="$(just talos schematic-id)" && just template "{{ source_directory() }}/cluster.yaml.j2" -D "schematic=$SCHEMATIC" -D "node={{ node }}" | yq -r -e 'select(.kind == "UnattendedInstallConfig") | .installer.image'
