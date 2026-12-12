@@ -55,7 +55,7 @@ spec:
               kubernetes.io/metadata.name: observability
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: prometheus
+              app.kubernetes.io/name: vmagent
       ports:
         - port: 9187
           protocol: TCP
