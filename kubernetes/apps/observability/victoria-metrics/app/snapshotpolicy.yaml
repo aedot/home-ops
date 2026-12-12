@@ -9,6 +9,14 @@ spec:
     compressor: zstd
   credentialProjection:
     enabled: true
+  files:
+    ignoreRules:
+      - /lost+found
+      - System Volume Information
+      - $RECYCLE.BIN
+      - "@eaDir"
+      - .snapshot
+      - .vm_app_running
   mover:
     podSecurityContext:
       fsGroup: 65534
