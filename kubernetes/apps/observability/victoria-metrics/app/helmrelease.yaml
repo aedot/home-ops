@@ -60,25 +60,6 @@ spec:
           folder: observability
     defaultRules:
       rules:
-        KubeHpaMaxedOut:
-          spec:
-            # Upstream rule plus a third clause: skip HPAs that cannot scale
-            # above 1 replica (the zeroscaler gates, where max is the healthy state)
-            expr: |-
-              (
-                kube_horizontalpodautoscaler_status_current_replicas{job="kube-state-metrics"}
-                  ==
-                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
-              )
-              and on (namespace, horizontalpodautoscaler, cluster) (
-                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
-                  !=
-                kube_horizontalpodautoscaler_spec_min_replicas{job="kube-state-metrics"}
-              )
-              and on (namespace, horizontalpodautoscaler, cluster) (
-                kube_horizontalpodautoscaler_spec_max_replicas{job="kube-state-metrics"}
-                  > 1
-              )
         RecordingRulesNoData:
           spec:
             # The kube-scheduler quantile rules often have no samples
@@ -100,8 +81,11 @@ spec:
           routes:
             - receiver: blackhole
               matchers: ['alertname = "InfoInhibitor"']
-            - receiver: blackhole
+            - receiver: heartbeat
               matchers: ['alertname = "Watchdog"']
+              group_interval: 2m
+              group_wait: 0s
+              repeat_interval: 2m30s
             - receiver: pushover
               matchers: ['severity = "critical"']
         inhibit_rules:
@@ -110,6 +94,10 @@ spec:
             target_matchers: ['severity = "warning"']
         receivers:
           - name: blackhole
+          - name: heartbeat
+            webhook_configs:
+              - send_resolved: false
+                url_file: /etc/vm/secrets/alertmanager-secret/BUDDY_HEARTBEAT_URL
           - name: pushover
             pushover_configs:
               - html: true
@@ -201,6 +189,9 @@ spec:
       spec:
         extraArgs:
           downsampling.period: 30d:5m,180d:1h
+        image:
+          repository: victoriametrics/victoria-metrics
+          tag: v1.158.0-enterprise
         resources:
           requests:
             cpu: 150m
@@ -227,22 +218,8 @@ spec:
           - name: envoy-internal
             namespace: network
       spec:
-        extraArgs:
-          syslog.timezone: America/Los_Angeles
         retentionMaxDiskSpaceUsageBytes: 45GiB
         retentionPeriod: 1y
-        serviceSpec:
-          metadata:
-            name: vlsingle-syslog
-            annotations:
-              lbipam.cilium.io/ips: 172.24.30.61
-          spec:
-            type: LoadBalancer
-            ports:
-              - name: syslog-tcp-0
-                protocol: TCP
-                port: 5140
-                targetPort: 5140
         storage:
           storageClassName: longhorn
           resources:
@@ -252,10 +229,6 @@ spec:
             apiGroup: kopiur.home-operations.com
             kind: Restore
             name: vlsingle
-        syslogSpec:
-          tcpListeners:
-            - listenPort: 5140
-              streamFields: '["hostname","app_name"]'
     vlagent:
       enabled: true
       spec:
@@ -324,75 +297,3 @@ spec:
               scheme: https
               tlsConfig:
                 insecureSkipVerify: true
-    extraRules:
-      dockerhub-rules:
-        groups:
-          - name: dockerhub
-            rules:
-              - alert: DockerhubRateLimitRisk
-                annotations:
-                  summary: There are {{ $value }} containers pulling from Dockerhub. This may lead to rate limiting.
-                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
-                labels:
-                  severity: critical
-      oom-rules:
-        groups:
-          - name: oom
-            rules:
-              - alert: OomKilled
-                annotations:
-                  summary: Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been OOMKilled {{ $value }} times in the last 10 minutes.
-                expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
-                labels:
-                  severity: critical
-      zfs-rules:
-        groups:
-          - name: zfs
-            rules:
-              - alert: ZfsUnexpectedPoolState
-                annotations:
-                  summary: ZFS pool {{$labels.zpool}} on {{$labels.instance}} is in a unexpected state {{$labels.state}}
-                expr: node_zfs_zpool_state{state!="online"} > 0
-                labels:
-                  severity: critical
-      network-rules:
-        groups:
-          - name: network
-            rules:
-              - alert: NetworkReceiveErrors
-                annotations:
-                  summary: Interface {{$labels.device}} on {{$labels.instance}} reported {{$value}} receive errors in the last hour
-                expr: increase_prometheus(node_network_receive_errs_total{job="node-exporter",device=~"en[op].+"}[1h]) > 0
-                labels:
-                  severity: critical
-              - alert: NetworkLinkFlap
-                annotations:
-                  summary: Interface {{$labels.device}} on {{$labels.instance}} lost or regained its link in the last 15 minutes
-                expr: increase_prometheus(node_network_carrier_changes_total{job="node-exporter",device=~"en[op].+"}[15m]) > 0 and on (instance) (time() - node_boot_time_seconds{job="node-exporter"}) > 3600
-                labels:
-                  severity: critical
-      kopiur-rules:
-        groups:
-          - name: kopiur
-            rules:
-              # The kopiur chart's rules cover backups, not verification. Every
-              # policy runs a quick verify nightly (components/kopiur/snapshotpolicy.yaml).
-              - alert: KopiurVerificationStale
-                annotations:
-                  summary: Kopiur has not verified the snapshots of {{ $labels.name }} in {{ $labels.namespace }} for over 2 days
-                expr: time() - max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds) > 2 * 86400
-                for: 1h
-                labels:
-                  severity: critical
-              # The verified timestamp only appears after a policy's first passing
-              # verify, so a policy that has never passed needs its own rule.
-              - alert: KopiurVerificationMissing
-                annotations:
-                  summary: Kopiur has never verified the snapshots of {{ $labels.policy }} in {{ $labels.namespace }}
-                expr: |-
-                  max by (namespace, policy) (kopiur_snapshotpolicy_last_backup_success)
-                  unless on (namespace, policy)
-                  label_replace(max by (namespace, name) (kopiur_snapshot_verified_timestamp_seconds), "policy", "$1", "name", "(.*)")
-                for: 1d
-                labels:
-                  severity: critical
