@@ -5,7 +5,7 @@ kind: PocketIDInstance
 metadata:
   name: pocketid
 spec:
-  image: ghcr.io/pocket-id/pocket-id:v3.0.0-debian@sha256:24250e76b216daa3c994bb009e3afb86b4da83cd12e21c111888915264ab0335
+  image: ghcr.io/pocket-id/pocket-id:v3.1.0-debian@sha256:066d72b6e77380d0adda876b0a89e23650b003c62ebb1861c2831b3f406caf87
   deploymentType: Deployment
   timezone: America/Los_Angeles
   appUrl: https://sso.${SECRET_DOMAIN}
