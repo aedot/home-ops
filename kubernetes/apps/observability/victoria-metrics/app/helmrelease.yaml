@@ -81,7 +81,7 @@ spec:
           routes:
             - receiver: blackhole
               matchers: ['alertname = "InfoInhibitor"']
-            - receiver: heartbeat
+            - receiver: blackhole
               matchers: ['alertname = "Watchdog"']
               group_interval: 2m
               group_wait: 0s
@@ -94,10 +94,6 @@ spec:
             target_matchers: ['severity = "warning"']
         receivers:
           - name: blackhole
-          - name: heartbeat
-            webhook_configs:
-              - send_resolved: false
-                url_file: /etc/vm/secrets/alertmanager-secret/BUDDY_HEARTBEAT_URL
           - name: pushover
             pushover_configs:
               - html: true
