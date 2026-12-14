@@ -36,7 +36,7 @@ sops -d kubernetes/apps/<namespace>/<app>/app/secret.sops.yaml   # view
 1. Declares `components: [../../components/sops, ../../components/namespace]`
 2. Lists `resources:` referencing one or more `ks.yaml` files
 
-Each `ks.yaml` is a **Flux Kustomization** that points at an `./app` subdirectory containing the `HelmRelease`, its `OCIRepository` and related manifests.
+Each `ks.yaml` is a **Flux Kustomization** that points at an `./app` subdirectory containing the `HelmRelease` (with its `OCIRepository` chart source as a second document in the same file) and related manifests.
 
 ### Namespace/App Layout
 
@@ -47,8 +47,7 @@ kubernetes/apps/<namespace>/
     ├── ks.yaml              # Flux Kustomization -> ./app; components, dependsOn, postBuild
     └── app/
         ├── kustomization.yaml
-        ├── helmrelease.yaml     # usually bjw-s app-template via chartRef
-        ├── ocirepository.yaml   # chart source, one per app
+        ├── helmrelease.yaml     # OCIRepository (chart source) + HelmRelease, usually bjw-s app-template via chartRef
         ├── externalsecret.yaml  # secrets from Bitwarden Secrets Manager
         └── [httproute, networkpolicy, prometheusrule, grafanadashboard, ...]
 ```
@@ -94,7 +93,7 @@ Two ExternalDNS instances: **internal** (UniFi, gateway `envoy-internal`) and **
 
 ### Bootstrap
 
-`just bootstrap talos` then `just bootstrap apps`. Helmfile in `bootstrap/helmfile/` installs: Cilium, CoreDNS, Spegel, cert-manager, external-secrets, flux-operator, flux-instance (CRDs are applied first from `crds.yaml`). Chart versions and values are read from the same `ocirepository.yaml` and `helmrelease.yaml` Flux uses.
+`just bootstrap talos` then `just bootstrap apps`. Helmfile in `bootstrap/helmfile/` installs: Cilium, CoreDNS, Spegel, cert-manager, external-secrets, flux-operator, flux-instance (CRDs are applied first from `crds.yaml`). Chart versions and values are read from the same `helmrelease.yaml` Flux uses (its `OCIRepository` and `HelmRelease` documents).
 
 ### Talos Configuration
 
@@ -107,7 +106,7 @@ Node OS config lives in `talos/` as Jinja templates (`cluster.yaml.j2`, `control
 
 ## Adding a New Application
 
-1. Create `kubernetes/apps/<namespace>/<app>/app/` with `helmrelease.yaml`, `ocirepository.yaml`, `kustomization.yaml` (copy a similar app).
+1. Create `kubernetes/apps/<namespace>/<app>/app/` with `helmrelease.yaml` (an `OCIRepository` document followed by the `HelmRelease`) and `kustomization.yaml` (copy a similar app).
 2. Create `kubernetes/apps/<namespace>/<app>/ks.yaml` as a Flux Kustomization referencing `./app`, with `dependsOn`, `components` and `postBuild` as needed. Apps using `kopiur` depend on `kopiur-repository`; apps with `ExternalSecret`s depend on `bitwarden-stores`.
 3. Add `- ./<app>/ks.yaml` to the namespace's top-level `kustomization.yaml`.
 4. If a new namespace, create `kubernetes/apps/<namespace>/kustomization.yaml` with the sops and namespace components.

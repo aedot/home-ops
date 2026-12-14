@@ -6,7 +6,6 @@ resources:
   - ./database.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
 patches:
   - target:
       group: postgresql.cnpg.io

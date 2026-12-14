@@ -6,5 +6,4 @@ resources:
   - ./bitwarden-sdk-certificate.yaml
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./poddisruptionbudget.yaml

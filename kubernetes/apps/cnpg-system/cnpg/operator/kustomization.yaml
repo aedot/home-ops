@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - ./grafanadashboard.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./prometheusrule.yaml
 configMapGenerator:
   - name: cnpg-dashboard

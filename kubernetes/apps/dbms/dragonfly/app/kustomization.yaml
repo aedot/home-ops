@@ -8,5 +8,4 @@ resources:
   # Keep in sync with the operator image tag in helmrelease.yaml; re-fetch on version bump.
   - ./crds.yaml
   - ./helmrelease.yaml
-  - ./ocirepository.yaml
   - ./rbac.yaml

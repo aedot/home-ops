@@ -4,4 +4,12 @@
   known one with $SECRET_DOMAIN (if exported) or a valid placeholder — Flux
   re-reconciles these apps afterward and applies the real value.
 */ -}}
-{{ (fromYaml (readFile (printf "../../../kubernetes/apps/%s/%s/app/helmrelease.yaml" .Release.Namespace .Release.Name))).spec.values | toYaml | replace "${SECRET_DOMAIN}" (env "SECRET_DOMAIN" | default "bootstrap.local") }}
+{{- $docs := regexSplit "(?m)^---$" (readFile (printf "../../../kubernetes/apps/%s/%s/app/helmrelease.yaml" .Release.Namespace .Release.Name)) -1 -}}
+{{- range $docs -}}
+{{- $doc := fromYaml . -}}
+{{- if hasKey $doc "kind" -}}
+{{- if eq $doc.kind "HelmRelease" -}}
+{{ $doc.spec.values | toYaml | replace "${SECRET_DOMAIN}" (env "SECRET_DOMAIN" | default "bootstrap.local") }}
+{{ end -}}
+{{- end -}}
+{{- end -}}
