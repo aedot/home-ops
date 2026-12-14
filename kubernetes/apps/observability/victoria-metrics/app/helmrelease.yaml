@@ -101,6 +101,11 @@ spec:
               group_interval: 2m
               group_wait: 0s
               repeat_interval: 2m30s
+            - receiver: blackhole
+              matchers:
+                - alertname = "KopiurBackupStale"
+                - namespace = "observability"
+                - policy =~ "vmsingle|vlsingle"
             - receiver: pushover
               matchers: ['severity = "critical"']
         inhibit_rules:

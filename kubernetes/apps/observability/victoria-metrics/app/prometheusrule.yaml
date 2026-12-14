@@ -46,6 +46,19 @@ spec:
               No rclone_r2_last_success_timestamp_seconds metric from the NAS for 12 hours. The User Script has not written its heartbeat file, or the node-exporter textfile directory is not being read.
           labels:
             severity: warning
+    - name: kopiur-daily.rules
+      rules:
+        # The kopiur chart's KopiurBackupStale uses one 6h threshold for hourly schedules; it is
+        # routed to blackhole for these daily policies (see the alertmanager routes in helmrelease.yaml).
+        - alert: KopiurDailyBackupStale
+          expr: |-
+            time() - kopiur_policy_last_backup_success_timestamp_seconds{namespace="observability", policy=~"vmsingle|vlsingle"} > 26 * 3600
+          for: 30m
+          annotations:
+            summary: >-
+              No successful backup for {{ $labels.namespace }}/{{ $labels.policy }} in over 26 hours (daily schedule).
+          labels:
+            severity: warning
     - name: cert-manager.rules
       rules:
         # Certificates here are short-lived (Let's Encrypt `shortlived` profile, 7d internal
