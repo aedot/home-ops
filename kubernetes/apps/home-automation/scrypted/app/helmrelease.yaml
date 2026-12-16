@@ -35,7 +35,8 @@ spec:
               [{
                 "name":"iot",
                 "namespace": "kube-system",
-                "ips": ["172.24.40.21/24"]
+                "ips": ["172.24.40.21/24"],
+                "mac": "86:94:f4:aa:b3:09"
               }]
           securityContext:
             runAsNonRoot: true
@@ -48,8 +49,10 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/bjw-s-labs/scrypted
-              tag: 0.141.0@sha256:c9e82faec2e27debeba03fd8d4bdb2aa53cdaf0f3f8aa77c04312a047db4c2ea
+              repository: ghcr.io/koush/scrypted
+              tag: v0.151.0-noble-full@sha256:230d79ced6f2e850fe30f2153d44e1bf58ac387576c1d103c50ed5aac83de258
+            env:
+              SCRYPTED_INSECURE_PORT: &port "11080"
             probes:
               liveness:
                 enabled: true
@@ -71,12 +74,8 @@ spec:
       app:
         ports:
           http:
-            port: &port 11080
+            port: *port
             primary: true
-          rebroadcast1:
-            port: 37861
-          rebroadcast2:
-            port: 37862
     route:
       app:
         hostnames:
