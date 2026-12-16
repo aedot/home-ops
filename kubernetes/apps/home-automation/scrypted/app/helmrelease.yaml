@@ -86,8 +86,7 @@ spec:
             sectionName: https
         rules:
           - backendRefs:
-              - name: scrypted
-                port: *port
+              - identifier: app
     persistence:
       config:
         existingClaim: "{{ .Release.Name }}"
