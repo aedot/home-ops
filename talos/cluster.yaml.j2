@@ -215,6 +215,16 @@ content: |
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
 ---
+# upsmon follows the NUT server on oduduwa; Talos requires /sbin/poweroff as the shutdown command.
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: nut-client
+configFiles:
+  - content: |-
+      MONITOR eaton-ups@oduduwa.internal 1 sops://nut.user sops://nut.password secondary
+      SHUTDOWNCMD "/sbin/poweroff"
+    mountPath: /usr/local/etc/nut/upsmon.conf
+---
 apiVersion: v1alpha1
 kind: OOMConfig
 triggerExpression: "false"

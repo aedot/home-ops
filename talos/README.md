@@ -54,6 +54,14 @@ private `schematic-id` recipe sends the schematic to the factory with a POST req
 returns an ID that it derives from the content. The templates put this ID in the installer image of
 the `UnattendedInstallConfig` document. `upgrade-node` uses the same ID.
 
+## UPS shutdown
+
+The `siderolabs/nut-client` extension runs `upsmon` against the NUT server on `oduduwa`. The
+`nut-client` `ExtensionServiceConfig` in `cluster.yaml.j2` holds the `upsmon.conf`. The user needs
+`upsmon secondary` in `upsd.users` on the NUT server. Its credentials are the `nut.user` and
+`nut.password` keys in `talsecret.sops.yaml`. Adding the extension changes the schematic, so run
+`just talos upgrade-node <node>` before `apply-node`. Verify with `talosctl service ext-nut-client`.
+
 ## Gotchas
 
 - Talos 1.14 does not register `EtcdCAConfig` or `EtcdMemberConfig`. The etcd CA and member
