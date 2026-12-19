@@ -48,8 +48,8 @@ spec:
             severity: warning
     - name: kopiur-daily.rules
       rules:
-        # The kopiur chart's KopiurBackupStale uses one 6h threshold for hourly schedules; it is
-        # routed to blackhole for these daily policies (see the alertmanager routes in helmrelease.yaml).
+        # The kopiur chart's KopiurBackupStale (6h, hourly schedules) excludes these daily
+        # policies via a postRenderer patch in kopiur-system/kopiur.
         - alert: KopiurDailyBackupStale
           expr: |-
             time() - kopiur_policy_last_backup_success_timestamp_seconds{namespace="observability", policy=~"vmsingle|vlsingle"} > 26 * 3600
