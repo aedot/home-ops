@@ -17,6 +17,7 @@ spec:
       - "@eaDir"
       - .snapshot
       - .vm_app_running
+      - /cache
   mover:
     podSecurityContext:
       fsGroup: 65534
