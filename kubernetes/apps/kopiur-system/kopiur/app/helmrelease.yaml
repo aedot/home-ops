@@ -24,6 +24,30 @@ spec:
     kind: OCIRepository
     name: kopiur
   interval: 1h
+  # The chart's single 6h KopiurBackupStale threshold suits hourly policies only; the daily
+  # vmsingle/vlsingle policies are covered by KopiurDailyBackupStale (observability).
+  # The index must follow the rule's position in the chart's kopiur.rules group.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: PrometheusRule
+              name: kopiur-controller
+            patch: |-
+              - op: test
+                path: /spec/groups/0/rules/1/alert
+                value: KopiurBackupStale
+              - op: replace
+                path: /spec/groups/0/rules/1/expr
+                value: |-
+                  (
+                    (
+                      time() - kopiur_policy_last_backup_success_timestamp_seconds > 21600
+                    ) or (
+                      label_replace(kopiur_snapshot_consecutive_failures, "policy", "$1", "name", "(.*)") > 0
+                      unless on (namespace, policy, repository) kopiur_policy_last_backup_success_timestamp_seconds
+                    )
+                  ) unless on (namespace, policy) kopiur_policy_last_backup_success_timestamp_seconds{namespace="observability", policy=~"vmsingle|vlsingle"}
   values:
     extraVolumes:
       - name: repo
