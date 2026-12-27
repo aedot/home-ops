@@ -12,7 +12,7 @@ resources:
   # - ./bookorbit/ks.yaml
   - ./imagemaid/ks.yaml
   - ./plex/ks.yaml
-  # - ./seerr/ks.yaml
+  - ./seerr/ks.yaml
   - ./tracearr/ks.yaml
 patches:
   - target:
