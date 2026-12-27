@@ -7,6 +7,9 @@ set -Eeuo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 schema_location='https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+# Keep downloaded schemas between runs to avoid refetching them for every path.
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/kubeconform"
+mkdir -p "$cache"
 status=0
 checked=0
 
@@ -37,11 +40,12 @@ for path in "${paths[@]}"; do
     fi
 
     # Flux substitutes ${SECRET_DOMAIN} at apply time; use a valid hostname here.
+    # CRD schemas are tried first so custom resources don't hit GitHub.
     # shellcheck disable=SC2016
     if ! result=$(echo "${rendered}" \
         | sed 's/\${SECRET_DOMAIN}/example.com/g' \
-        | kubeconform -strict -skip Secret -summary \
-            -schema-location default -schema-location "${schema_location}" 2>&1); then
+        | kubeconform -strict -skip Secret -summary -n 2 -cache "$cache" \
+            -schema-location "${schema_location}" -schema-location default 2>&1); then
         echo "SCHEMA FAILED: ${path}"
         echo "${result}" | head -10
         status=1
