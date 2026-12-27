@@ -16,7 +16,7 @@ pre-commit:
       glob: ".github/workflows/*.{yaml,yml}"
       run: zizmor --offline .github/workflows
 
-# pre-push:
-#   jobs:
-#     - name: validate manifests
-#       run: scripts/validate-manifests.sh
+pre-push:
+  jobs:
+    - name: validate manifests
+      run: scripts/validate-manifests.sh
