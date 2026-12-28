@@ -47,19 +47,3 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
----
-# Replies from the shared cluster to the import job arrive as new ingress flows.
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: pocket-id-postgres-import-replies
-spec:
-  endpointSelector:
-    matchLabels:
-      cnpg.io/cluster: pocket-id-postgres
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            io.kubernetes.pod.namespace: dbms
-            cnpg.io/cluster: postgres

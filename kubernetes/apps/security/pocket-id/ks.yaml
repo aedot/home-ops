@@ -59,7 +59,6 @@ metadata:
 spec:
   components:
     - ../../../../components/cnpg
-    - ../../../../components/cnpg/initdb
   interval: 30m
   path: ./kubernetes/apps/security/pocket-id/database
   dependsOn:

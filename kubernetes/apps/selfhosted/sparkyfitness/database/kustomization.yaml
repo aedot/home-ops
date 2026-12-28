@@ -7,7 +7,7 @@ resources:
   - ./databaserole.yaml
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
-# One-time copy of the data from the shared cluster. Remove together with the cnpg/initdb component.
+# The component restores a database and owner both named ${APP}, which is not what this app uses.
 patches:
   - target:
       group: postgresql.cnpg.io
@@ -19,22 +19,6 @@ patches:
         name: _
       spec:
         bootstrap:
-          initdb:
+          recovery:
             database: sparkyfitness
             owner: sparkyfitness_admin
-            import:
-              type: microservice
-              databases:
-                - sparkyfitness
-              source:
-                externalCluster: shared-postgres
-        externalClusters:
-          - name: shared-postgres
-            connectionParameters:
-              host: postgres-rw.dbms.svc.cluster.local
-              user: sparkyfitness_admin
-              dbname: sparkyfitness
-              sslmode: require
-            password:
-              name: sparkyfitness-postgres-import
-              key: password
