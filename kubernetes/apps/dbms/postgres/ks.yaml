@@ -12,7 +12,7 @@ spec:
       namespace: longhorn-system
     - name: bitwarden-stores
       namespace: external-secrets
-    - name: cnpg-barman-cloud
+    - name: cloudnative-pg-plugin
       namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1

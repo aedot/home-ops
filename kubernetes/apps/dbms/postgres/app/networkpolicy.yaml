@@ -20,3 +20,23 @@ spec:
               protocol: TCP
             - port: "8000"
               protocol: TCP
+---
+# Temporary: lets the teslamate-postgres import job read from this cluster.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgres-teslamate-import
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: selfhosted
+            cnpg.io/cluster: teslamate-postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

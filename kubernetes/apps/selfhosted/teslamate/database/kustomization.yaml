@@ -4,4 +4,35 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./database.yaml
+  - ./externalsecret.yaml
   - ./networkpolicy.yaml
+# One-time copy of the data from the shared cluster. Remove together with the cnpg/initdb component.
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: _
+      spec:
+        bootstrap:
+          initdb:
+            owner: teslamate
+            import:
+              type: microservice
+              databases:
+                - teslamate
+              source:
+                externalCluster: shared-postgres
+        externalClusters:
+          - name: shared-postgres
+            connectionParameters:
+              host: postgres-rw.dbms.svc.cluster.local
+              user: teslamate
+              dbname: teslamate
+              sslmode: require
+            password:
+              name: teslamate-postgres-import
+              key: password

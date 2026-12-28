@@ -10,11 +10,6 @@ spec:
     matchLabels:
       dashboards: grafana
   valuesFrom:
-    - targetPath: "url"
-      valueFrom:
-        secretKeyRef:
-          name: teslamate-postgres-app
-          key: host
     - targetPath: "database"
       valueFrom:
         secretKeyRef:
@@ -34,11 +29,12 @@ spec:
     name: TeslaMate
     type: postgres
     access: proxy
-    url: ${host}:5432
-    database: ${dbname}
-    user: ${username}
+    url: teslamate-postgres-rw.selfhosted.svc.cluster.local:5432
+    database: $${dbname}
+    user: $${username}
     secureJsonData:
-      password: ${password}
+      password: $${password}
     jsonData:
       postgresVersion: 1000
       sslmode: disable
+      database: teslamate

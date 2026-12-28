@@ -25,7 +25,7 @@ spec:
       namespace: dbms
     - name: bitwarden-stores
       namespace: external-secrets
-    - name: cnpg-barman-cloud
+    - name: cloudnative-pg-plugin
       namespace: cnpg-system
   prune: true
   sourceRef:

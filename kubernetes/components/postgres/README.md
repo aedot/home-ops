@@ -32,7 +32,7 @@ spec:
   components:
     - ../../../../components/postgres
   dependsOn:
-    - name: cnpg-barman-cloud
+    - name: cloudnative-pg-plugin
       namespace: cnpg-system
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
