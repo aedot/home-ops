@@ -6,5 +6,6 @@ namespace: cnpg-system
 components:
   - ../../components/sops
   - ../../components/namespace
-resources: 
+resources:
   - ./cnpg/ks.yaml
+  - ./cloudnative-pg/ks.yaml
