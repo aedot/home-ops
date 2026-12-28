@@ -1,4 +1,51 @@
 ---
+# CNPG resources must live in the cluster's namespace, so this one deploys into dbms.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: teslamate-database
+spec:
+  components:
+    - ../../../../components/cnpg
+  interval: 30m
+  path: ./kubernetes/apps/selfhosted/teslamate/database
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: cloudnative-pg-plugin
+      namespace: cnpg-system
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: teslamate-postgres
+      namespace: selfhosted
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: teslamate
+      namespace: selfhosted
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: dbms
+  wait: false
+  postBuild:
+    substitute:
+      APP: teslamate
+      CNPG_CAPACITY: 10Gi
+      CNPG_MAJOR: "19"
+
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -8,11 +55,7 @@ spec:
   interval: 30m
   path: ./kubernetes/apps/selfhosted/teslamate/app
   dependsOn:
-    - name: longhorn
-      namespace: longhorn-system
-    - name: bitwarden-stores
-      namespace: external-secrets
-    - name: teslamate-postgres
+    - name: teslamate-database
   prune: true
   sourceRef:
     kind: GitRepository
@@ -26,25 +69,3 @@ spec:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
----
-# CNPG resources must live in the cluster's namespace, so this one deploys into dbms.
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
-apiVersion: kustomize.toolkit.fluxcd.io/v1
-kind: Kustomization
-metadata:
-  name: teslamate-postgres
-spec:
-  interval: 30m
-  path: ./kubernetes/apps/selfhosted/teslamate/database
-  dependsOn:
-    - name: postgres
-      namespace: dbms
-    - name: bitwarden-stores
-      namespace: external-secrets
-  prune: true
-  sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
-  targetNamespace: dbms
-  wait: false

@@ -10,21 +10,35 @@ spec:
     matchLabels:
       dashboards: grafana
   valuesFrom:
-    - targetPath: secureJsonData.password
+    - targetPath: "url"
       valueFrom:
         secretKeyRef:
-          name: teslamate-secret
-          key: DATABASE_PASS
+          name: teslamate-postgres-app
+          key: host
+    - targetPath: "database"
+      valueFrom:
+        secretKeyRef:
+          name: teslamate-postgres-app
+          key: dbname
+    - targetPath: "user"
+      valueFrom:
+        secretKeyRef:
+          name: teslamate-postgres-app
+          key: username
+    - targetPath: "secureJsonData.password"
+      valueFrom:
+        secretKeyRef:
+          name: teslamate-postgres-app
+          key: password
   datasource:
     name: TeslaMate
     type: postgres
     access: proxy
-    url: postgres-r.dbms.svc.cluster.local:5432
-    user: teslamate
-    database: teslamate
+    url: ${host}:5432
+    database: ${dbname}
+    user: ${username}
     secureJsonData:
-      password: "$${DATABASE_PASS}"
+      password: ${password}
     jsonData:
-      postgresVersion: 1500
+      postgresVersion: 1000
       sslmode: disable
-      database: teslamate

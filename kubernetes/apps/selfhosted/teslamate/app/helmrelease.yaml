@@ -47,16 +47,20 @@ spec:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
             env:
-              - name: TZ
-                value: America/Los_Angeles
-              - name: DISABLE_MQTT
-                value: "false"
-              - name: MQTT_HOST
-                value: "mosquitto.dbms.svc.cluster.local"
-              - name: DATABASE_USER
-                value: *app
-              - name: DATABASE_NAME
-                value: *app
+              TZ: America/Los_Angeles
+              DISABLE_MQTT: "true"
+              DATABASE_HOST: teslamate-postgres-rw.selfhosted.svc.cluster.local
+              DATABASE_NAME: teslamate
+              DATABASE_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: teslamate-postgres-app
+                    key: username
+              DATABASE_PASS:
+                valueFrom:
+                  secretKeyRef:
+                    name: teslamate-postgres-app
+                    key: password
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }
