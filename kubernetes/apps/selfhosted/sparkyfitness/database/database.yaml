@@ -8,6 +8,6 @@ metadata:
   name: sparkyfitness
 spec:
   cluster:
-    name: postgres
+    name: sparkyfitness-postgres
   name: sparkyfitness
   owner: sparkyfitness_admin

@@ -34,7 +34,7 @@ spec:
       namespace: longhorn-system
     - name: bitwarden-stores
       namespace: external-secrets
-    - name: pocket-id-postgres
+    - name: pocket-id-database
   prune: true
   sourceRef:
     kind: GitRepository
@@ -51,24 +51,49 @@ spec:
       APP: pocket-id
       KOPIUR_CAPACITY: 1Gi
 ---
-# CNPG resources must live in the cluster's namespace, so this one deploys into dbms.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: pocket-id-postgres
+  name: pocket-id-database
 spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/initdb
   interval: 30m
   path: ./kubernetes/apps/security/pocket-id/database
   dependsOn:
-    - name: postgres
-      namespace: dbms
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: cloudnative-pg-plugin
+      namespace: cnpg-system
     - name: bitwarden-stores
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: pocket-id-postgres
+      namespace: security
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: pocket-id
+      namespace: security
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: dbms
+  targetNamespace: security
   wait: false
+  postBuild:
+    substitute:
+      APP: pocket-id
+      CNPG_MAJOR: "19"

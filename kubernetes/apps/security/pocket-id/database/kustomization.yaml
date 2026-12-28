@@ -4,6 +4,36 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./database.yaml
-  - ./databaserole.yaml
   - ./externalsecret.yaml
   - ./networkpolicy.yaml
+# One-time copy of the data from the shared cluster. Remove together with the cnpg/initdb component.
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: _
+      spec:
+        bootstrap:
+          initdb:
+            database: pocket_id
+            owner: pocket_id
+            import:
+              type: microservice
+              databases:
+                - pocket_id
+              source:
+                externalCluster: shared-postgres
+        externalClusters:
+          - name: shared-postgres
+            connectionParameters:
+              host: postgres-rw.dbms.svc.cluster.local
+              user: pocket_id
+              dbname: pocket_id
+              sslmode: require
+            password:
+              name: pocket-id-postgres-import
+              key: password

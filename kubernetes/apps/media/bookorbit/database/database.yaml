@@ -5,16 +5,12 @@ kind: Database
 metadata:
   name: bookorbit
 spec:
+  cluster:
+    name: bookorbit-postgres
   name: bookorbit
   owner: bookorbit
-  cluster:
-    name: bookorbit-db
   extensions:
     - name: uuid-ossp
-      ensure: present
     - name: pg_trgm
-      ensure: present
     - name: unaccent
-      ensure: present
     - name: vector
-      ensure: present

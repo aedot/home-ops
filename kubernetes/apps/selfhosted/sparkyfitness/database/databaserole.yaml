@@ -1,24 +1,4 @@
 ---
-# Owner and migration role. Not a superuser and no CREATEROLE: the app role below is created
-# here, so SparkyFitness skips its own CREATE ROLE.
-# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
-apiVersion: postgresql.cnpg.io/v1
-kind: DatabaseRole
-metadata:
-  name: sparkyfitness-admin
-spec:
-  cluster:
-    name: postgres
-  name: sparkyfitness_admin
-  ensure: present
-  login: true
-  inherit: true
-  # The server also opens its auth and migration pools as this role, each up to 10 connections.
-  connectionLimit: 30
-  passwordSecret:
-    name: postgres-sparkyfitness-admin-secret
-  databaseRoleReclaimPolicy: retain
----
 # Runtime role. Subject to the row-level security policies on every table.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/databaserole_v1.json
 apiVersion: postgresql.cnpg.io/v1
@@ -27,7 +7,7 @@ metadata:
   name: sparkyfitness-app
 spec:
   cluster:
-    name: postgres
+    name: sparkyfitness-postgres
   name: sparkyfitness_app
   ensure: present
   login: true

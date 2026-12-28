@@ -6,6 +6,6 @@ metadata:
   name: pocket-id
 spec:
   cluster:
-    name: postgres
+    name: pocket-id-postgres
   name: pocket_id
   owner: pocket_id

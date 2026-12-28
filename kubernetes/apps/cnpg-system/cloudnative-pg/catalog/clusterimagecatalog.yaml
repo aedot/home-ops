@@ -8,6 +8,10 @@ spec:
   images:
     - major: 18
       image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie
+      extensions:
+        - name: pgvector
+          image:
+            reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-202611010824-18-trixie@sha256:b8ec0354be4909a2c1380ea7aaaa9f27dd8e8bb614c4687762ac052338c1e534
     - major: 19
       image: ghcr.io/cloudnative-pg/postgresql:19.0-minimal-trixie
       extensions:

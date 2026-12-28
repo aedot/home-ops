@@ -47,7 +47,7 @@ spec:
               DATABASE_URL:
                 valueFrom:
                   secretKeyRef:
-                    name: "{{ .Release.Name }}-db-app"
+                    name: "{{ .Release.Name }}-postgres-app"
                     key: fqdn-uri
             envFrom:
               - secretRef:

@@ -40,3 +40,32 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+---
+# Temporary: lets the per-app import jobs read from this cluster.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgres-import
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: postgres
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: selfhosted
+            cnpg.io/cluster: lubelog-postgres
+        - matchLabels:
+            io.kubernetes.pod.namespace: selfhosted
+            cnpg.io/cluster: grampsweb-postgres
+        - matchLabels:
+            io.kubernetes.pod.namespace: selfhosted
+            cnpg.io/cluster: sparkyfitness-postgres
+        - matchLabels:
+            io.kubernetes.pod.namespace: security
+            cnpg.io/cluster: pocket-id-postgres
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP

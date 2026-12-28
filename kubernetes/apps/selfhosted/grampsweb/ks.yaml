@@ -21,7 +21,7 @@ spec:
       namespace: dbms
     - name: bitwarden-stores
       namespace: external-secrets
-    - name: grampsweb-postgres
+    - name: grampsweb-database
   prune: true
   sourceRef:
     kind: GitRepository
@@ -36,24 +36,53 @@ spec:
     substitute:
       APP: grampsweb
 ---
-# CNPG resources must live in the cluster's namespace, so this one deploys into dbms.
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: grampsweb-postgres
+  name: grampsweb-database
 spec:
+  components:
+    - ../../../../components/cnpg
+    - ../../../../components/cnpg/initdb
   interval: 30m
   path: ./kubernetes/apps/selfhosted/grampsweb/database
   dependsOn:
-    - name: postgres
-      namespace: dbms
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: cloudnative-pg-plugin
+      namespace: cnpg-system
     - name: bitwarden-stores
       namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: grampsweb-postgres
+      namespace: selfhosted
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: grampsweb
+      namespace: selfhosted
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      name: grampsweb-gramps
+      namespace: selfhosted
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      current: status.applied == true
   prune: true
   sourceRef:
     kind: GitRepository
     name: flux-system
     namespace: flux-system
-  targetNamespace: dbms
+  targetNamespace: selfhosted
   wait: false
+  postBuild:
+    substitute:
+      APP: grampsweb
+      CNPG_MAJOR: "18"

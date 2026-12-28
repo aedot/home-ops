@@ -37,6 +37,14 @@ spec:
             env:
               TZ: America/Los_Angeles
               LC_ALL: en_US.UTF-8
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: lubelog-postgres-app
+                    key: password
+              POSTGRES_CONNECTION:
+                value: "Host=lubelog-postgres-rw.selfhosted.svc.cluster.local;Port=5432;Username=lubelog;Password=$(DB_PASSWORD);Database=lubelog"
+                dependsOn: DB_PASSWORD
               MailConfig__EmailServer: smtp-relay.network.svc.cluster.local
               MailConfig__EmailFrom: "noreply@${SECRET_DOMAIN}"
               MailConfig__Port: 2525
@@ -74,9 +82,6 @@ spec:
               OpenIDConfig__RedirectURL: https://{{ .Release.Name }}.${SECRET_DOMAIN}/Login/RemoteAuth
               OpenIDConfig__Scope: openid email profile
               OpenIDConfig__ValidateState: true
-            envFrom:
-              - secretRef:
-                  name: "{{ .Release.Name }}-secret"
             securityContext:
               allowPrivilegeEscalation: false
               capabilities: { drop: ["ALL"] }

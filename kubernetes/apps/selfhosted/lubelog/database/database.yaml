@@ -6,6 +6,6 @@ metadata:
   name: lubelog
 spec:
   cluster:
-    name: postgres
+    name: lubelog-postgres
   name: lubelog
   owner: lubelog

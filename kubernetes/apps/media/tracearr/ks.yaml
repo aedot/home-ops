@@ -3,6 +3,46 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
+  name: tracearr-database
+spec:
+  components:
+    - ../../../../components/cnpg
+  interval: 30m
+  path: ./kubernetes/apps/media/tracearr/database
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: cloudnative-pg-plugin
+      namespace: cnpg-system
+    - name: bitwarden-stores
+      namespace: external-secrets
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: tracearr-postgres
+      namespace: media
+  # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: media
+  wait: false
+  postBuild:
+    substitute:
+      APP: tracearr
+      CNPG_MAJOR: "18"
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
   name: tracearr
 spec:
   interval: 30m
@@ -27,6 +67,7 @@ spec:
       namespace: external-secrets
     - name: cloudnative-pg-plugin
       namespace: cnpg-system
+    - name: tracearr-database
   prune: true
   sourceRef:
     kind: GitRepository
@@ -41,4 +82,3 @@ spec:
     substitute:
       APP: tracearr
       PG_MEMORY_REQUEST: 384Mi
-

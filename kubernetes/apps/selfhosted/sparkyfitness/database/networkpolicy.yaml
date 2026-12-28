@@ -8,8 +8,17 @@ metadata:
 spec:
   endpointSelector:
     matchLabels:
-      cnpg.io/cluster: postgres
+      cnpg.io/cluster: sparkyfitness-postgres
   ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: cnpg-system
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+            - port: "8000"
+              protocol: TCP
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: selfhosted
@@ -19,3 +28,19 @@ spec:
         - ports:
             - port: "5432"
               protocol: TCP
+---
+# Replies from the shared cluster to the import job arrive as new ingress flows.
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: sparkyfitness-postgres-import-replies
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: sparkyfitness-postgres
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: dbms
+            cnpg.io/cluster: postgres

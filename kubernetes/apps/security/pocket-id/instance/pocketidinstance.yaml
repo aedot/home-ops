@@ -21,8 +21,8 @@ spec:
   databaseUrl:
     valueFrom:
       secretKeyRef:
-        name: *secret
-        key: DB_CONNECTION_STRING
+        name: pocket-id-postgres-app
+        key: fqdn-uri
   smtp:
     host: smtp-relay.network.svc.cluster.local
     port: 2525

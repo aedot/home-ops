@@ -1,0 +1,65 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./networkpolicy.yaml
+# A physical copy of tracearr-db: a logical import does not run TimescaleDB's pre/post restore steps.
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: _
+      spec:
+        resources:
+          requests:
+            memory: 384Mi
+        postgresql:
+          shared_preload_libraries:
+            - timescaledb
+          parameters:
+            max_connections: "200"
+            max_wal_size: 256MB
+            shared_buffers: 128MB
+            timescaledb.license: timescale
+            timescaledb.telemetry_level: "off"
+          extensions:
+            - name: timescaledb
+              image:
+                reference: ghcr.io/inomotech-foss/timescaledb-cnpg:2.32.0-pg18@sha256:a06496be4b57ad4f8a4e9e03526cd0570669fc8e9a956461fadc1d07234c7329
+  # One-time: once tracearr-db is gone, remove this patch so the cluster recovers from its own backups.
+  - target:
+      group: postgresql.cnpg.io
+      kind: Cluster
+    patch: |-
+      - op: remove
+        path: /metadata/annotations/cnpg.io~1skipEmptyWalArchiveCheck
+      - op: replace
+        path: /spec/bootstrap
+        value:
+          pg_basebackup:
+            source: tracearr-db
+            database: tracearr
+            owner: tracearr
+      - op: replace
+        path: /spec/externalClusters
+        value:
+          - name: tracearr-db
+            connectionParameters:
+              host: tracearr-db-rw
+              user: streaming_replica
+              dbname: postgres
+              sslmode: verify-full
+            sslKey:
+              name: tracearr-db-replication
+              key: tls.key
+            sslCert:
+              name: tracearr-db-replication
+              key: tls.crt
+            sslRootCert:
+              name: tracearr-db-ca
+              key: ca.crt
