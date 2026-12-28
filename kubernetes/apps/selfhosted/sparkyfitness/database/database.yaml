@@ -11,3 +11,7 @@ spec:
     name: sparkyfitness-postgres
   name: sparkyfitness
   owner: sparkyfitness_admin
+  # CNPG revokes CONNECT from PUBLIC, so the runtime role needs it granted.
+  permissions:
+    connect:
+      - name: sparkyfitness_app
