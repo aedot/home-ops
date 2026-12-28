@@ -18,11 +18,15 @@ patches:
         resources:
           requests:
             memory: 384Mi
+          limits:
+            memory: 2Gi
         postgresql:
           shared_preload_libraries:
             - timescaledb
           parameters:
             max_connections: "200"
+            # Tracearr's own compose value: queries across every library_snapshots chunk run out of locks at the default
+            max_locks_per_transaction: "4096"
             max_wal_size: 256MB
             shared_buffers: 128MB
             timescaledb.license: timescale
