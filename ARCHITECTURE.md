@@ -11,7 +11,7 @@ How the pieces fit together. For day-to-day commands and conventions see [AGENTS
 | Storage | Longhorn, v2 (SPDK/NVMe-TCP) data engine only, 3 replicas; `longhorn-postgres` class uses 1 replica because CNPG replicates | `kubernetes/apps/longhorn-system` |
 | GitOps | Flux (via flux-operator and flux-instance) syncing `kubernetes/flux/cluster` from `main` | `kubernetes/flux`, `kubernetes/apps/flux-system` |
 | Secrets | SOPS + age for bootstrap secrets, External Secrets with Bitwarden Secrets Manager at runtime | `kubernetes/apps/external-secrets` |
-| Data services | CloudNativePG (per-app clusters), Dragonfly operator, Mosquitto | `kubernetes/components`, `kubernetes/apps/dbms`, `kubernetes/apps/cnpg-system` |
+| Data services | CloudNativePG (per-app clusters), Dragonfly operator | `kubernetes/components`, `kubernetes/apps/dragonfly-system`, `kubernetes/apps/cnpg-system` |
 | Backups | kopiur (PVCs to a Kopia repo on the NAS), Barman to Cloudflare R2 (Postgres), logical dumps to NFS | `kubernetes/apps/kopiur-system`, `kubernetes/components` |
 | Observability | victoria-metrics-k8s-stack (VictoriaMetrics, VictoriaLogs, vmalert, Alertmanager), Grafana (operator), Fluent Bit, Gatus, exporters | `kubernetes/apps/observability` |
 | Upgrades | Renovate PRs; `tuppr` rolls Talos and Kubernetes upgrades gated on Longhorn and kopiur health | `kubernetes/apps/system-upgrade` |

@@ -21,7 +21,7 @@ spec:
 ---
 # Seerr and Agregarr open connections to Sonarr and Radarr (downloads). Cilium does not
 # treat the replies as part of the connection, so they have to be allowed by identity
-# (same as CoreDNS and Mosquitto replies).
+# (same as CoreDNS replies).
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
