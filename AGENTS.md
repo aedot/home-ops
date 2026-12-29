@@ -32,7 +32,7 @@ sops -d kubernetes/apps/<namespace>/<app>/app/secret.sops.yaml   # view
 
 ### GitOps Flow
 
-`kubernetes/flux/cluster/ks.yaml` defines the `cluster-apps` Flux Kustomization, which points at `./kubernetes/apps` and patches defaults into every child Kustomization (SOPS decryption, HelmRelease install/upgrade remediation, and the CNPG `init` bootstrap override). Each namespace directory has a top-level `kustomization.yaml` that typically:
+`kubernetes/flux/cluster/ks.yaml` defines the `cluster-apps` Flux Kustomization, which points at `./kubernetes/apps` and patches defaults into every child Kustomization (SOPS decryption, and HelmRelease install/upgrade remediation). Each namespace directory has a top-level `kustomization.yaml` that typically:
 1. Declares `components: [../../components/sops, ../../components/namespace]`
 2. Lists `resources:` referencing one or more `ks.yaml` files
 
@@ -62,7 +62,6 @@ Components are attached to a Flux Kustomization via the `components:` field in `
 - `sops` - the `cluster-secrets` Secret used for `${VAR}` substitution
 - `kopiur` - PVC with restore-on-create plus hourly snapshot policy and schedule (Kopia repository on the NAS)
 - `cnpg` - per-app CloudNativePG cluster `${APP}-postgres` with Barman backups to RustFS on the NAS; `cnpg/initdb` is added for a brand-new database, `cnpg/pgvector` and `cnpg/vchord` for extensions
-- `postgres` - older per-app CloudNativePG cluster `${APP}-db` with Barman backups to R2, local dump CronJobs, network policies. Label the app's Kustomization `components.postgres/cnpg: init` for a brand-new database. Set `PG_SUPERUSER: "true"` only if the app needs the superuser secret.
 - `dragonfly` - Dragonfly (Redis-compatible) instance
 - `gpu` - Intel GPU ResourceClaimTemplate (DRA); the namespace needs `resource.kubernetes.io/admin-access` (patched in for `media`, `home-automation` and `kube-system`, the namespaces that request GPU admin access)
 - `zeroscaler` - HPA that scales to zero when the NFS probe fails
