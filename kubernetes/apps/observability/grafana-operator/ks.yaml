@@ -16,9 +16,8 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
   timeout: 5m
   wait: false
@@ -44,8 +43,7 @@ spec:
         kind: Secret
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grafana-operator
   targetNamespace: observability
   wait: false

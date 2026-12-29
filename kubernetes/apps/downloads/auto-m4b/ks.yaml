@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/downloads/auto-m4b/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: auto-m4b
   targetNamespace: downloads
   wait: false
   postBuild:

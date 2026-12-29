@@ -9,8 +9,7 @@ spec:
   path: ./kubernetes/apps/dbms/dragonfly/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: dragonfly
   targetNamespace: dbms
   wait: false

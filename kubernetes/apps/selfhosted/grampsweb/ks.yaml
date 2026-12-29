@@ -24,9 +24,8 @@ spec:
     - name: grampsweb-database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grampsweb
   targetNamespace: selfhosted
   wait: false
   postBuild:
@@ -76,9 +75,8 @@ spec:
       current: status.applied == true
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: grampsweb
   targetNamespace: selfhosted
   wait: false
   postBuild:

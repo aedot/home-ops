@@ -38,6 +38,8 @@ sops -d kubernetes/apps/<namespace>/<app>/app/secret.sops.yaml   # view
 
 Each `ks.yaml` is a **Flux Kustomization** that points at an `./app` subdirectory containing the `HelmRelease` (with its `OCIRepository` chart source as a second document in the same file) and related manifests.
 
+Its source is an `ExternalArtifact` named after the app directory. The `ArtifactGenerator` in `kubernetes/apps/flux-system/artifactgenerator.yaml` builds one per `kubernetes/apps/<namespace>/<app>/`, holding that directory plus the app-level components, so an app reconciles only when those files change. An app cannot reference files outside them. `flux-instance` and `flux-operator` use the `flux-system` GitRepository so they can be fixed if `source-watcher` is down.
+
 ### Namespace/App Layout
 
 ```
@@ -107,7 +109,7 @@ Node OS config lives in `talos/` as Jinja templates (`cluster.yaml.j2`, `control
 ## Adding a New Application
 
 1. Create `kubernetes/apps/<namespace>/<app>/app/` with `helmrelease.yaml` (an `OCIRepository` document followed by the `HelmRelease`) and `kustomization.yaml` (copy a similar app).
-2. Create `kubernetes/apps/<namespace>/<app>/ks.yaml` as a Flux Kustomization referencing `./app`, with `dependsOn`, `components` and `postBuild` as needed. Apps using `kopiur` depend on `kopiur-repository`; apps with `ExternalSecret`s depend on `bitwarden-stores`.
+2. Create `kubernetes/apps/<namespace>/<app>/ks.yaml` as a Flux Kustomization referencing `./app`, with `sourceRef` set to `kind: ExternalArtifact` and `name: <app>` (the directory name), and `dependsOn`, `components` and `postBuild` as needed. Apps using `kopiur` depend on `kopiur-repository`; apps with `ExternalSecret`s depend on `bitwarden-stores`.
 3. Add `- ./<app>/ks.yaml` to the namespace's top-level `kustomization.yaml`.
 4. If a new namespace, create `kubernetes/apps/<namespace>/kustomization.yaml` with the sops and namespace components.
 5. Pin images by digest, set resource requests and a memory limit, and set container `securityContext` (non-root, read-only root filesystem, drop all capabilities) wherever the image allows.

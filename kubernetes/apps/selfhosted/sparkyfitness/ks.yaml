@@ -21,9 +21,8 @@ spec:
     - ../../../../components/kopiur
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: sparkyfitness
   targetNamespace: selfhosted
   wait: false
   postBuild:
@@ -76,9 +75,8 @@ spec:
       current: status.applied == true
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: sparkyfitness
   targetNamespace: selfhosted
   wait: false
   postBuild:

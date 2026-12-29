@@ -11,9 +11,8 @@ spec:
   path: ./kubernetes/apps/media/imagemaid/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: imagemaid
   timeout: 5m
   wait: false
   postBuild:

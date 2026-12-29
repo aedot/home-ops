@@ -15,9 +15,8 @@ spec:
   path: "./kubernetes/apps/cnpg-system/cloudnative-pg/app"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   wait: true
   postBuild:
     substituteFrom:
@@ -40,9 +39,8 @@ spec:
   prune: true
   retryInterval: 1h
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   targetNamespace: cnpg-system
   timeout: 5m
   wait: true
@@ -68,9 +66,8 @@ spec:
   prune: true
   retryInterval: 1h
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cloudnative-pg
   targetNamespace: cnpg-system
   timeout: 5m
   wait: true

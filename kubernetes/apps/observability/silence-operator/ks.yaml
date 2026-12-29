@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/observability/silence-operator/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: silence-operator
   targetNamespace: observability
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -26,7 +25,6 @@ spec:
   prune: true
   retryInterval: 2m
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: silence-operator
   targetNamespace: observability

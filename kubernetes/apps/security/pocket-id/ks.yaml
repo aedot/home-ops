@@ -9,9 +9,8 @@ spec:
   path: ./kubernetes/apps/security/pocket-id/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pocket-id
   targetNamespace: security
   timeout: 5m
   wait: true
@@ -37,9 +36,8 @@ spec:
     - name: pocket-id-database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pocket-id
   targetNamespace: security
   timeout: 5m
   wait: false
@@ -87,9 +85,8 @@ spec:
       current: status.applied == true
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: pocket-id
   targetNamespace: security
   wait: false
   postBuild:

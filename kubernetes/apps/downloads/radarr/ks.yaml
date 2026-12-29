@@ -19,9 +19,8 @@ spec:
   path: ./kubernetes/apps/downloads/radarr/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: radarr
   targetNamespace: downloads
   wait: false
   postBuild:
