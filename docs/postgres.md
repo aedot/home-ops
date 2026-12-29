@@ -1,6 +1,6 @@
 # Postgres notes
 
-Each app has its own CNPG cluster in its namespace, from the [cnpg component](../kubernetes/components/cnpg): `<app>-postgres`. The older [postgres component](../kubernetes/components/postgres/README.md) names its clusters `<app>-db` and is still attached to tracearr.
+Each app has its own CNPG cluster in its namespace, from the [cnpg component](../kubernetes/components/cnpg): `<app>-postgres`. The older [postgres component](../kubernetes/components/postgres/README.md) names its clusters `<app>-db`; no app uses it.
 
 ## Per-app clusters
 
