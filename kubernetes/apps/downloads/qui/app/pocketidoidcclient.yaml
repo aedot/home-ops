@@ -11,5 +11,5 @@ spec:
   logo:
     autoGenerate: false
   allowedUserGroups:
-    - { name: sso-admin, namespace: security }
-    - { name: sso-dev, namespace: security }
+    - { name: sso-admin, namespace: identity-system }
+    - { name: sso-dev, namespace: identity-system }

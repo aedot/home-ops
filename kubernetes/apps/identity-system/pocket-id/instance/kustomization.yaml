@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./externalsecret.yaml
+  - ./pocketidinstance.yaml
+  - ./pocketidusergroup.yaml
+# The volume's snapshot history is recorded as pocket-id@security. Without this identity
+# the restore finds no snapshot and creates an empty volume.
+patches:
+  - target:
+      group: kopiur.home-operations.com
+      kind: SnapshotPolicy
+    patch: |-
+      apiVersion: kopiur.home-operations.com/v1alpha1
+      kind: SnapshotPolicy
+      metadata:
+        name: _
+      spec:
+        identity:
+          username: pocket-id
+          hostname: security

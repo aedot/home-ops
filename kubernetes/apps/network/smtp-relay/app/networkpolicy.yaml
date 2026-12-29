@@ -16,7 +16,7 @@ spec:
         - matchExpressions:
             - key: io.kubernetes.pod.namespace
               operator: In
-              values: [security, selfhosted]
+              values: [identity-system, selfhosted]
       toPorts:
         - ports:
             - port: "2525"

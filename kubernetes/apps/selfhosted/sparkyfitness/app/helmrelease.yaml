@@ -59,7 +59,7 @@ spec:
               SPARKY_FITNESS_OIDC_AUTH_ENABLED: "true"
               SPARKY_FITNESS_OIDC_PROVIDER_NAME: XTM ID
               SPARKY_FITNESS_OIDC_PROVIDER_SLUG: pocket-id
-              SPARKY_FITNESS_OIDC_ISSUER_URL: https://sso.${SECRET_DOMAIN}
+              SPARKY_FITNESS_OIDC_ISSUER_URL: https://id.${SECRET_DOMAIN}
               SPARKY_FITNESS_OIDC_CLIENT_ID:
                 valueFrom:
                   secretKeyRef:

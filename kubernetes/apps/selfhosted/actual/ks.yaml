@@ -11,7 +11,7 @@ spec:
     - ../../../../components/kopiur
   dependsOn:
     - name: pocket-id-operator
-      namespace: security
+      namespace: identity-system
     - name: bitwarden-stores
       namespace: external-secrets
     - name: kopiur-repository

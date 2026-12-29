@@ -6,12 +6,12 @@ metadata:
   name: pocket-id-operator
 spec:
   interval: 30m
-  path: ./kubernetes/apps/security/pocket-id/app
+  path: ./kubernetes/apps/identity-system/pocket-id/app
   prune: true
   sourceRef:
     kind: ExternalArtifact
     name: pocket-id
-  targetNamespace: security
+  targetNamespace: identity-system
   timeout: 5m
   wait: true
 ---
@@ -22,7 +22,7 @@ metadata:
   name: pocket-id
 spec:
   interval: 30m
-  path: ./kubernetes/apps/security/pocket-id/instance
+  path: ./kubernetes/apps/identity-system/pocket-id/instance
   components:
     - ../../../../components/kopiur
   dependsOn:
@@ -38,7 +38,7 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: pocket-id
-  targetNamespace: security
+  targetNamespace: identity-system
   timeout: 5m
   wait: false
   postBuild:
@@ -58,7 +58,7 @@ spec:
   components:
     - ../../../../components/cnpg
   interval: 30m
-  path: ./kubernetes/apps/security/pocket-id/database
+  path: ./kubernetes/apps/identity-system/pocket-id/database
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: cnpg-system
@@ -70,11 +70,11 @@ spec:
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       name: pocket-id-postgres
-      namespace: security
+      namespace: identity-system
     - apiVersion: postgresql.cnpg.io/v1
       kind: Database
       name: pocket-id
-      namespace: security
+      namespace: identity-system
   # no `failed` expr: CNPG reports Ready=False for the whole bootstrap, which fail-fast treats as stalled
   healthCheckExprs:
     - apiVersion: postgresql.cnpg.io/v1
@@ -87,7 +87,7 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: pocket-id
-  targetNamespace: security
+  targetNamespace: identity-system
   wait: false
   postBuild:
     substitute:

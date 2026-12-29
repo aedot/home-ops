@@ -8,7 +8,7 @@ spec:
   image: ghcr.io/pocket-id/pocket-id:v3.5.0-debian@sha256:869ec5e54c987f018e094641eb7bf1b20dc481d073932ab3bcf3f2addf250239
   deploymentType: Deployment
   timezone: America/Los_Angeles
-  appUrl: https://sso.${SECRET_DOMAIN}
+  appUrl: https://id.${SECRET_DOMAIN}
   analyticsDisabled: true
   versionCheckDisabled: true
   annotations:
@@ -45,7 +45,7 @@ spec:
     path: /app/data
   route:
     enabled: true
-    hostnames: ["sso.${SECRET_DOMAIN}"]
+    hostnames: ["id.${SECRET_DOMAIN}"]
     parentRefs:
       - name: envoy-external
         namespace: network

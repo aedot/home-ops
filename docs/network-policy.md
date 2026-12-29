@@ -18,7 +18,7 @@ Not covered: pod secondary interfaces from Multus (IoT and VPN VLANs) bypass Cil
 
 ## Rollout status
 
-Enforced: `selfhosted`, `downloads`, `media`, `home-automation`, `dragonfly-system`. `security` is empty (Pocket-ID is disabled). Not yet: the infrastructure namespaces (`flux-system`, `cert-manager`, `external-secrets`, `cnpg-system`, `kopiur-system`, `system-upgrade`, `actions-runner-system`, `longhorn-system`, `kube-system`, `network`, `observability`), which need webhook and controller-specific rules. Do them one at a time, last.
+Enforced: `selfhosted`, `downloads`, `media`, `home-automation`, `dragonfly-system`. Not yet: `identity-system` and the infrastructure namespaces (`flux-system`, `cert-manager`, `external-secrets`, `cnpg-system`, `kopiur-system`, `system-upgrade`, `actions-runner-system`, `longhorn-system`, `kube-system`, `network`, `observability`), which need webhook and controller-specific rules. Do them one at a time, last.
 
 Lessons from the rollout, to repeat for any namespace:
 

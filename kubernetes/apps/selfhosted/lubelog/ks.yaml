@@ -9,7 +9,7 @@ spec:
   path: ./kubernetes/apps/selfhosted/lubelog/app
   dependsOn:
     - name: pocket-id-operator
-      namespace: security
+      namespace: identity-system
     - name: kopiur-repository
       namespace: kopiur-system
     - name: longhorn

@@ -30,7 +30,7 @@ spec:
   dependsOn:
     - name: grafana
     - name: pocket-id-operator
-      namespace: security
+      namespace: identity-system
     - name: bitwarden-stores
       namespace: external-secrets
     - name: longhorn

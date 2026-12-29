@@ -41,7 +41,7 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            io.kubernetes.pod.namespace: security
+            io.kubernetes.pod.namespace: identity-system
             app.kubernetes.io/name: pocket-id
       toPorts:
         - ports:

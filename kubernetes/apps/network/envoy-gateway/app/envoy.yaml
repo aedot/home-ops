@@ -79,10 +79,10 @@ spec:
                 values:
                   - flux-system
                   - home-automation
+                  - identity-system
                   - media
                   - network
                   - observability
-                  - security
                   - selfhosted
       tls:
         certificateRefs:
