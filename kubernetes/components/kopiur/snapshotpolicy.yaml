@@ -15,20 +15,21 @@ spec:
       runAsGroup: ${KOPIUR_PGID:=1000}
   repository:
     kind: ClusterRepository
-    name: nas
+    name: yemoja
   retention:
     keepLatest: 3
-    keepHourly: 6
+    keepHourly: 24
     keepDaily: 7
     keepWeekly: 4
   sources:
     - pvc:
-        name: ${APP}
+        name: ${KOPIUR_CLAIM:=config}-${APP}-0
+      # The Restore finds snapshots by this path, and the path of a StatefulSet claim differs.
+      sourcePathOverride: /pvc/${APP}
+  staging:
+    accessModes: ["${KOPIUR_STAGING_ACCESSMODES:=ReadWriteOnce}"]
   verification:
-    deep:
-      schedule:
-        cron: H 5 1 * * # First of the month at 5am
     quick:
       schedule:
-        cron: H 3 * * * # Every day at 3am
+        cron: H 3 * * *
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=longhorn-snapclass}
