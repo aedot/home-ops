@@ -1,0 +1,119 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: miru
+spec:
+  interval: 5m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 5.5.2
+    digest: sha256:81aab42275a1cbb1f627d1eda582c76a9f156437868876db83bef20b6d857c70
+  url: oci://ghcr.io/bjw-s-labs/helm/app-template
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: miru
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: miru
+  values:
+    controllers:
+      miru:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        # SQLite allows a single writer.
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/hononeko/miru
+              tag: 2.11.0@sha256:3b1a240937e4ccf59fbba487cf6ec22455d735b4913851cd95f9313ee36f6461
+            env:
+              TZ: America/Los_Angeles
+              MIRU_PORT: &port 8080
+              MIRU_TRUST_PROXY_HEADERS: "true"
+              ENABLE_MUSIC: "true"
+              TELEMETRY_ENABLED: "false"
+              UPDATE_CHECK_ENABLED: "false"
+              MEDIA_SERVER_HOME_TYPE: plex
+              MEDIA_SERVER_HOME_URL: http://plex:32400
+            envFrom:
+              - secretRef:
+                  name: "{{ .Release.Name }}-secret"
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 2
+                  failureThreshold: 30
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: *port
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 20m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.${SECRET_DOMAIN}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    persistence:
+      data:
+        existingClaim: "{{ .Release.Name }}"
+        globalMounts:
+          - path: /data
+      tmpfs:
+        type: emptyDir
+        advancedMounts:
+          miru:
+            app:
+              - path: /data/cache
+                subPath: cache
+              - path: /tmp
+                subPath: tmp
