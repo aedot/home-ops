@@ -11,6 +11,7 @@ resources:
   - ./agregarr/ks.yaml
   # - ./bookorbit/ks.yaml
   - ./imagemaid/ks.yaml
+  - ./miru/ks.yaml
   - ./plex/ks.yaml
   - ./seerr/ks.yaml
   - ./tracearr/ks.yaml
