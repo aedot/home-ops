@@ -16,4 +16,4 @@ resources:
 #         path: /spec/dependsOn/-
 #         value:
 #           name: dragonfly-operator
-#           namespace: dbms
+#           namespace: dragonfly-system

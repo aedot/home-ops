@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cnpg-backup-mirror
+spec:
+  groups:
+    - name: cnpg-backup-mirror.rules
+      rules:
+        - alert: PostgresBackupMirrorStale
+          expr: |-
+            time() - kube_cronjob_status_last_successful_time{namespace="cnpg-system", cronjob="cnpg-backup-mirror"} > 6 * 3600
+          annotations:
+            summary: >-
+              The Postgres backups on the NAS have not been mirrored to R2 for over 6 hours
+          for: 15m
+          labels:
+            severity: critical
+
+        - alert: PostgresBackupMirrorMissing
+          expr: |-
+            absent(kube_cronjob_status_last_successful_time{namespace="cnpg-system", cronjob="cnpg-backup-mirror"})
+          annotations:
+            summary: >-
+              The mirror of Postgres backups to R2 has no successful run on record
+          for: 6h
+          labels:
+            severity: warning

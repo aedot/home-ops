@@ -28,7 +28,7 @@ For how the pieces fit together see [ARCHITECTURE.md](./ARCHITECTURE.md); for da
 - [cert-manager](https://github.com/cert-manager/cert-manager): Creates SSL certificates for services in my cluster.
 - [cilium](https://github.com/cilium/cilium): eBPF-based networking for my workloads.
 - [cloudflared](https://github.com/cloudflare/cloudflared): Enables Cloudflare secure access to my routes.
-- [cloudnative-pg](https://github.com/cloudnative-pg/cloudnative-pg): Per-app PostgreSQL clusters with backups to Cloudflare R2.
+- [cloudnative-pg](https://github.com/cloudnative-pg/cloudnative-pg): Per-app PostgreSQL clusters with backups to the NAS, mirrored to Cloudflare R2.
 - [dragonfly](https://github.com/dragonflydb/dragonfly): Redis-compatible in-memory datastore.
 - [envoy-gateway](https://github.com/envoyproxy/gateway): Gateway API management for my HTTPRoutes.
 - [external-dns](https://github.com/kubernetes-sigs/external-dns): Automatically syncs ingress DNS records to a DNS provider.

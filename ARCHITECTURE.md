@@ -11,8 +11,8 @@ How the pieces fit together. For day-to-day commands and conventions see [AGENTS
 | Storage | Longhorn, v2 (SPDK/NVMe-TCP) data engine only, 3 replicas; `longhorn-postgres` class uses 1 replica because CNPG replicates | `kubernetes/apps/longhorn-system` |
 | GitOps | Flux (via flux-operator and flux-instance) syncing `kubernetes/flux/cluster` from `main` | `kubernetes/flux`, `kubernetes/apps/flux-system` |
 | Secrets | SOPS + age for bootstrap secrets, External Secrets with Bitwarden Secrets Manager at runtime | `kubernetes/apps/external-secrets` |
-| Data services | CloudNativePG (per-app clusters), Dragonfly operator, Mosquitto | `kubernetes/components`, `kubernetes/apps/dbms`, `kubernetes/apps/cnpg-system` |
-| Backups | kopiur (PVCs to a Kopia repo on the NAS), Barman to Cloudflare R2 (Postgres), logical dumps to NFS | `kubernetes/apps/kopiur-system`, `kubernetes/components` |
+| Data services | CloudNativePG (per-app clusters), Dragonfly operator | `kubernetes/components`, `kubernetes/apps/dragonfly-system`, `kubernetes/apps/cnpg-system` |
+| Backups | kopiur (PVCs to a Kopia repo on the NAS), Barman to RustFS on the NAS (Postgres); both are copied to Cloudflare R2 | `kubernetes/apps/kopiur-system`, `kubernetes/components`, `kubernetes/apps/cnpg-system/cloudnative-pg/mirror` |
 | Observability | victoria-metrics-k8s-stack (VictoriaMetrics, VictoriaLogs, vmalert, Alertmanager), Grafana (operator), Fluent Bit, Gatus, exporters | `kubernetes/apps/observability` |
 | Upgrades | Renovate PRs; `tuppr` rolls Talos and Kubernetes upgrades gated on Longhorn and kopiur health | `kubernetes/apps/system-upgrade` |
 | CI | GitHub Actions (zizmor, image-pull) with an in-cluster runner scale set | `.github/workflows`, `kubernetes/apps/actions-runner-system` |
@@ -43,10 +43,10 @@ Renovate (hourly workflow) opens PRs from `.renovaterc.json5` and `.renovate/`. 
 
 | Scenario | Recovery |
 |----------|----------|
-| Cluster lost | `just bootstrap talos`, then `just bootstrap apps`; Flux restores everything from Git. PVCs restore from kopiur on first create; Postgres clusters recover from Barman. |
+| Cluster lost | `just bootstrap talos`, then `just bootstrap apps`; Flux restores everything from Git. PVCs restore from kopiur on first create; Postgres clusters recover from the Barman archive on the NAS. |
 | Single app data lost | Delete the PVC; Flux recreates it and kopiur restores the latest snapshot. |
-| Postgres lost | Remove the `components.postgres/cnpg: init` label (it is only for brand-new databases) so the cluster bootstraps from the Barman archive, or restore a logical dump with the `<app>-postgres-restore` CronJob. |
-| NAS lost | The Kopia repository (`k8s/kopiur`) is snapshotted on the NAS and uploaded to Cloudflare R2 by an rclone User Script on the NAS (see `docs/notes/rclone.md`; not in this repo). Restore it from R2, then let kopiur restore the PVCs. The Postgres logical dumps (`k8s/postgres`) are not off-site; Postgres recovers from the WAL and base backups that CNPG writes to R2 directly. `OffsiteBackupStale` alerts if the upload stops. |
+| Postgres lost | Remove the `components/cnpg/initdb` component if the app still has it (it is only for brand-new databases) so the cluster bootstraps from the Barman archive on the NAS. There are no logical dumps of the per-app clusters. |
+| NAS lost | The Kopia repository (`k8s/kopiur`) is snapshotted on the NAS and uploaded to Cloudflare R2 by an rclone User Script on the NAS (see `docs/notes/rclone.md`; not in this repo). Restore it from R2, then let kopiur restore the PVCs. For Postgres, the `cnpg-backup-mirror` CronJob copies the Barman archive from RustFS to `s3://cnpg-6u9f/nas-mirror/` in R2 every hour; copy it back before the clusters recover (see [docs/postgres.md](docs/postgres.md#restore-from-the-r2-mirror)). `OffsiteBackupStale` and `PostgresBackupMirrorStale` alert if either upload stops. |
 | Lost age key | `*.sops.yaml` files cannot be decrypted. Keep an offline backup of the key. |
 
 ## Tools used in this repository

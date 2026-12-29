@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/ocirepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: cnpg-backup-mirror
+spec:
+  interval: 5m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 5.5.2
+    digest: sha256:81aab42275a1cbb1f627d1eda582c76a9f156437868876db83bef20b6d857c70
+  url: oci://ghcr.io/bjw-s-labs/helm/app-template
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cnpg-backup-mirror
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: cnpg-backup-mirror
+  interval: 1h
+  values:
+    controllers:
+      cnpg-backup-mirror:
+        type: cronjob
+        cronjob:
+          backoffLimit: 1
+          concurrencyPolicy: Forbid
+          failedJobsHistory: 1
+          schedule: "30 * * * *"
+          successfulJobsHistory: 1
+          ttlSecondsAfterFinished: 86400
+        containers:
+          app:
+            image:
+              repository: ghcr.io/rclone/rclone
+              tag: 1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+            command: ["/bin/sh", "/scripts/mirror.sh"]
+            env:
+              SRC: nas:cloudnative-pg
+              DST: r2:cnpg-6u9f/nas-mirror
+              RCLONE_CONFIG: /dev/null
+              RCLONE_CONFIG_NAS_TYPE: s3
+              RCLONE_CONFIG_NAS_PROVIDER: Other
+              RCLONE_CONFIG_NAS_ENDPOINT: http://yemoja.internal:9000
+              RCLONE_CONFIG_R2_TYPE: s3
+              RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+              RCLONE_CONFIG_R2_ENDPOINT: https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com
+            envFrom:
+              - secretRef:
+                  name: cnpg-backup-mirror-nas
+              - secretRef:
+                  name: cnpg-backup-mirror-r2
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+    defaultPodOptions:
+      securityContext:
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+    persistence:
+      script:
+        type: configMap
+        name: cnpg-backup-mirror-configmap
+        globalMounts:
+          - path: /scripts
+            readOnly: true
+      tmp:
+        type: emptyDir
