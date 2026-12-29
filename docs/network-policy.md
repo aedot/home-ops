@@ -11,7 +11,7 @@ Derived from Hubble flows (about 14k flows across all nodes), for the app namesp
 | Same namespace | Apps talking to their own DB, cache and sidecars |
 | `host`, `remote-node`, `kube-apiserver` entities | Kubelet probes and node-local traffic (567 of the observed flows) |
 | `observability` namespace | Prometheus scrapes, Gatus, blackbox-exporter, Grafana datasources |
-| CoreDNS (`k8s-app=kube-dns`) | Cilium sees DNS replies as new flows; the Postgres component already needed this |
+| CoreDNS (`k8s-app=kube-dns`) | Cilium sees DNS replies as new flows |
 | Envoy proxies in `network` | HTTPRoute backends (`ingress-gateway` policy) |
 
 Not covered: pod secondary interfaces from Multus (IoT and VPN VLANs) bypass Cilium. Home Assistant, Scrypted, Matter and the VPN downloaders are only partly protected until their primary interface is the only path in.
