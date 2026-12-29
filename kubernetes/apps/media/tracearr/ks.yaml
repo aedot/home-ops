@@ -28,9 +28,8 @@ spec:
       current: status.conditions.exists(e, e.type == 'Ready' && e.status == 'True')
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: tracearr
   targetNamespace: media
   wait: false
   postBuild:
@@ -70,9 +69,8 @@ spec:
     - name: tracearr-database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: tracearr
   targetNamespace: media
   wait: false
   postBuild:

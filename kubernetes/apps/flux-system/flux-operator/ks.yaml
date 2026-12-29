@@ -12,6 +12,7 @@ spec:
       - name: cluster-secrets
         kind: Secret
   prune: true
+  # Stays on Git so a broken source-watcher can still be fixed by a push.
   sourceRef:
     kind: GitRepository
     name: flux-system

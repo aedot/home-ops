@@ -18,8 +18,7 @@ spec:
       APP: smtp-relay
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: smtp-relay
   targetNamespace: network
   wait: false

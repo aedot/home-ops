@@ -10,9 +10,8 @@ spec:
   path: "./kubernetes/apps/cnpg-system/cnpg/operator"
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cnpg
   wait: true
   postBuild:
     substituteFrom:
@@ -38,9 +37,8 @@ spec:
   prune: true
   retryInterval: 2m
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: cnpg
   targetNamespace: cnpg-system
   timeout: 5m
   wait: true

@@ -20,9 +20,8 @@ spec:
       namespace: longhorn-system
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: actual
   targetNamespace: selfhosted
   timeout: 5m
   wait: false

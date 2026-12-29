@@ -33,9 +33,8 @@ spec:
       current: status.applied == true
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: teslamate
   targetNamespace: selfhosted
   wait: false
   postBuild:
@@ -57,9 +56,8 @@ spec:
     - name: teslamate-database
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: teslamate
   targetNamespace: selfhosted
   wait: false
   postBuild:

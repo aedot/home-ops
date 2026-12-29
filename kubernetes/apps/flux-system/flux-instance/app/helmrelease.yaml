@@ -35,6 +35,7 @@ spec:
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       sync:
         kind: GitRepository
         url: "https://github.com/aedot/home-ops.git"
