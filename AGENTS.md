@@ -61,7 +61,8 @@ Components are attached to a Flux Kustomization via the `components:` field in `
 - `namespace` - Namespace (with Pod Security `warn`/`audit` labels) plus Flux alerts
 - `sops` - the `cluster-secrets` Secret used for `${VAR}` substitution
 - `kopiur` - PVC with restore-on-create plus hourly snapshot policy and schedule (Kopia repository on the NAS)
-- `postgres` - per-app CloudNativePG cluster `${APP}-db` with Barman backups to R2, local dump CronJobs, network policies. Label the app's Kustomization `components.postgres/cnpg: init` for a brand-new database. Set `PG_SUPERUSER: "true"` only if the app needs the superuser secret.
+- `cnpg` - per-app CloudNativePG cluster `${APP}-postgres` with Barman backups to RustFS on the NAS; `cnpg/initdb` is added for a brand-new database, `cnpg/pgvector` and `cnpg/vchord` for extensions
+- `postgres` - older per-app CloudNativePG cluster `${APP}-db` with Barman backups to R2, local dump CronJobs, network policies. Label the app's Kustomization `components.postgres/cnpg: init` for a brand-new database. Set `PG_SUPERUSER: "true"` only if the app needs the superuser secret.
 - `dragonfly` - Dragonfly (Redis-compatible) instance
 - `gpu` - Intel GPU ResourceClaimTemplate (DRA); the namespace needs `resource.kubernetes.io/admin-access` (patched in for `media`, `home-automation` and `kube-system`, the namespaces that request GPU admin access)
 - `zeroscaler` - HPA that scales to zero when the NFS probe fails
@@ -91,7 +92,7 @@ Two ExternalDNS instances: **internal** (UniFi, gateway `envoy-internal`) and **
 ### Backups
 
 - PVCs: kopiur snapshots to a Kopia repository on the NAS (`ClusterRepository` `nas`). PVCs created by the `kopiur` component carry `kustomize.toolkit.fluxcd.io/prune: disabled`.
-- Postgres: CNPG Barman WAL and base backups to Cloudflare R2, plus 12-hourly logical dumps to NFS.
+- Postgres: CNPG Barman WAL and base backups to RustFS on the NAS (bucket `cloudnative-pg`), mirrored hourly to `s3://cnpg-6u9f/nas-mirror/` in Cloudflare R2 by `kubernetes/apps/cnpg-system/cloudnative-pg/mirror`. See `docs/postgres.md`.
 
 ### Bootstrap
 
