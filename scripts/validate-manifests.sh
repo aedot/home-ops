@@ -37,11 +37,13 @@ for path in "${paths[@]}"; do
     fi
 
     # Flux substitutes ${SECRET_DOMAIN} at apply time; use a valid hostname here.
+    # The CRD catalog comes before the default location: custom resources are
+    # missing from the default one, and querying it for them fails intermittently.
     # shellcheck disable=SC2016
     if ! result=$(echo "${rendered}" \
         | sed 's/\${SECRET_DOMAIN}/example.com/g' \
         | kubeconform -strict -skip Secret -summary \
-            -schema-location default -schema-location "${schema_location}" 2>&1); then
+            -schema-location "${schema_location}" -schema-location default 2>&1); then
         echo "SCHEMA FAILED: ${path}"
         echo "${result}" | head -10
         status=1
