@@ -6,3 +6,5 @@ resources:
   - ./clusterrepository-nas.yaml
   - ./clusterrepository-s3.yaml
   - ./externalsecret.yaml
+  - ./prometheusrule.yaml
+  - ./repositoryreplication.yaml
