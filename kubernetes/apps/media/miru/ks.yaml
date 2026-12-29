@@ -28,7 +28,3 @@ spec:
         kind: Secret
     substitute:
       APP: miru
-      KOPIUR_PUID: "10001"
-      KOPIUR_PGID: "10001"
-      KOPIUR_MOVER_UID: "10001"
-      KOPIUR_MOVER_GID: "10001"
