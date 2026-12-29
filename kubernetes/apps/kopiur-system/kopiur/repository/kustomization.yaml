@@ -7,4 +7,4 @@ resources:
   - ./clusterrepository-s3.yaml
   - ./externalsecret.yaml
   - ./prometheusrule.yaml
-  - ./repositoryreplication.yaml
+  # - ./repositoryreplication.yaml
