@@ -3,7 +3,7 @@
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDInstance
 metadata:
-  name: pocketid
+  name: pocket-id
 spec:
   image: ghcr.io/pocket-id/pocket-id:v3.5.0-debian@sha256:869ec5e54c987f018e094641eb7bf1b20dc481d073932ab3bcf3f2addf250239
   deploymentType: Deployment
