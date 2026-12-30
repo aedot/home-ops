@@ -32,7 +32,7 @@ spec:
           backoffLimit: 1
           concurrencyPolicy: Forbid
           failedJobsHistory: 1
-          schedule: "30 * * * *"
+          schedule: "30 */8 * * *"
           successfulJobsHistory: 1
           ttlSecondsAfterFinished: 86400
         containers:
@@ -43,7 +43,7 @@ spec:
             command: ["/bin/sh", "/scripts/mirror.sh"]
             env:
               SRC: nas:cloudnative-pg
-              DST: r2:cnpg-6u9f/nas-mirror
+              DST: r2:cloudnative-pg
               RCLONE_CONFIG: /dev/null
               RCLONE_CONFIG_NAS_TYPE: s3
               RCLONE_CONFIG_NAS_PROVIDER: Other

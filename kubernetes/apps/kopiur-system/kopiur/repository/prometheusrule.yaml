@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kopiur-replication
+spec:
+  groups:
+    - name: kopiur-replication.rules
+      rules:
+        # The counter has no name label and only appears once a run has finished.
+        - alert: KopiurReplicationStale
+          expr: |-
+            (sum(increase(kopiur_replication_runs_total{kind="RepositoryReplication", outcome="succeeded"}[16h])) or vector(0)) < 1
+          annotations:
+            summary: >-
+              The Kopia repository on the NAS has not been replicated to R2 for over 24 hours
+          # Longer than one schedule interval, so a new install does not alert before its first run.
+          for: 9h
+          labels:
+            severity: critical
