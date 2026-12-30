@@ -23,7 +23,7 @@ spec:
       fsGroup: 65534
   repository:
     kind: ClusterRepository
-    name: nas
+    name: yemoja
   retention:
     keepLatest: 3
     keepDaily: 7
@@ -52,7 +52,7 @@ spec:
       fsGroup: 65534
   repository:
     kind: ClusterRepository
-    name: nas
+    name: yemoja
   retention:
     keepLatest: 3
     keepDaily: 7
