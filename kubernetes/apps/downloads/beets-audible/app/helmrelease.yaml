@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/aedot/beets-audible
-              tag: 1.7.1@sha256:df6e805cd5483731c6841a098d0bf163bd1e67790689d66f6908099177900004
+              tag: 1.8.0@sha256:366833c4edaba90f092276e752fccca71ae6d1f43efb1169bd3fe09ef453d859
             env:
               TZ: America/Los_Angeles
               IMPORT_INTERVAL: "300"
