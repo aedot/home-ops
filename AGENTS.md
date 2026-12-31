@@ -90,8 +90,8 @@ Two ExternalDNS instances: **internal** (UniFi, gateway `envoy-internal`) and **
 
 ### Backups
 
-- PVCs: kopiur snapshots to a Kopia repository on the NAS over S3 (`ClusterRepository` `yemoja`, bucket `kopiur`), replicated to R2 bucket `kopiur-yemoja` every 8 hours. PVCs created by the `kopiur` component carry `kustomize.toolkit.fluxcd.io/prune: disabled`.
-- Postgres: CNPG Barman WAL and base backups to RustFS on the NAS (bucket `cloudnative-pg`), mirrored hourly to `s3://cnpg-6u9f/nas-mirror/` in Cloudflare R2 by `kubernetes/apps/cnpg-system/cloudnative-pg/mirror`. See `docs/postgres.md`.
+- PVCs: kopiur snapshots to a Kopia repository on the NAS over S3 (`ClusterRepository` `yemoja`, bucket `kopiur`), replicated to R2 bucket `kopiur` every 8 hours. PVCs created by the `kopiur` component carry `kustomize.toolkit.fluxcd.io/prune: disabled`.
+- Postgres: CNPG Barman WAL and base backups to RustFS on the NAS (bucket `cloudnative-pg`), mirrored every 8 hours to `s3://cloudnative-pg/` in Cloudflare R2 by `kubernetes/apps/cnpg-system/cloudnative-pg/mirror`. See `docs/postgres.md`.
 
 ### Bootstrap
 

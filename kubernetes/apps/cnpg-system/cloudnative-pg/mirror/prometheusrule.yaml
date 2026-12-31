@@ -10,10 +10,10 @@ spec:
       rules:
         - alert: PostgresBackupMirrorStale
           expr: |-
-            time() - kube_cronjob_status_last_successful_time{namespace="cnpg-system", cronjob="cnpg-backup-mirror"} > 6 * 3600
+            time() - kube_cronjob_status_last_successful_time{namespace="cnpg-system", cronjob="cnpg-backup-mirror"} > 18 * 3600
           annotations:
             summary: >-
-              The Postgres backups on the NAS have not been mirrored to R2 for over 6 hours
+              The Postgres backups on the NAS have not been mirrored to R2 for over 18 hours
           for: 15m
           labels:
             severity: critical

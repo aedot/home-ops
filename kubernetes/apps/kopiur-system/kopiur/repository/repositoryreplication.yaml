@@ -13,7 +13,6 @@ spec:
       auth:
         secretRef:
           name: kopiur-r2-secret
-      # Keep this bucket to itself: scripts/kopiur-r2-backup.sh deletes anything it does not own in its bucket.
       bucket: kopiur
       endpoint: ${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com
       region: auto

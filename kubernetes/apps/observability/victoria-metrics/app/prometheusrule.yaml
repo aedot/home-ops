@@ -6,46 +6,6 @@ metadata:
   name: victoria-metrics-additional
 spec:
   groups:
-    - name: offsite-backup.rules
-      rules:
-        # rclone_r2_last_success_timestamp_seconds is written by the rclone User Script
-        # on the NAS (node-exporter textfile collector), see docs/notes/rclone.md.
-        - alert: OffsiteBackupStale
-          expr: |-
-            time() - rclone_r2_last_success_timestamp_seconds > 36 * 3600
-          for: 15m
-          annotations:
-            summary: >-
-              The last successful rclone upload of the Kopia repository to R2 was more than 36 hours ago.
-          labels:
-            severity: critical
-        - alert: OffsiteBackupFailed
-          expr: |-
-            rclone_r2_last_exit_code != 0
-          for: 15m
-          annotations:
-            summary: >-
-              The last rclone upload of the Kopia repository to R2 exited with code {{ $value }}. Code 7 usually means the --max-delete guard tripped; see the User Script output on the NAS.
-          labels:
-            severity: warning
-        - alert: OffsiteBackupDrift
-          expr: |-
-            rclone_r2_remote_extra_objects > clamp_min(0.02 * rclone_r2_source_objects, 100)
-          for: 15m
-          annotations:
-            summary: >-
-              The R2 bucket holds {{ $value }} more objects than the Kopia repository on the NAS after a clean sync. Deletions are not reaching R2.
-          labels:
-            severity: warning
-        - alert: OffsiteBackupMetricMissing
-          expr: |-
-            absent(rclone_r2_last_success_timestamp_seconds)
-          for: 12h
-          annotations:
-            summary: >-
-              No rclone_r2_last_success_timestamp_seconds metric from the NAS for 12 hours. The User Script has not written its heartbeat file, or the node-exporter textfile directory is not being read.
-          labels:
-            severity: warning
     - name: kopiur-daily.rules
       rules:
         # The kopiur chart's KopiurBackupStale (6h, hourly schedules) excludes these daily
