@@ -50,7 +50,7 @@ spec:
           app:
             image:
               repository: ghcr.io/koush/scrypted
-              tag: v0.151.3-noble-full@sha256:317d10dccdb7feb5e01810e6f6e13ef6b3707af1ac39797fd5fbf697cba22c29
+              tag: v0.151.7-noble-full@sha256:c32b480318966c8dbd81d9d37938e19e7a64f3db2267d7117c68880ab4561efc
             env:
               SCRYPTED_INSECURE_PORT: &port "11080"
             probes:
