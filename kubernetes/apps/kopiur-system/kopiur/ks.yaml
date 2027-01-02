@@ -43,3 +43,25 @@ spec:
     name: kopiur
   targetNamespace: kopiur-system
   wait: false
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kopiur-replication
+spec:
+  dependsOn:
+    - name: kopiur
+    - name: bitwarden-stores
+      namespace: external-secrets
+  interval: 1h
+  path: ./kubernetes/apps/kopiur-system/kopiur/replication
+  postBuild:
+    substituteFrom:
+      - name: cluster-secrets
+        kind: Secret
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: kopiur
+  targetNamespace: kopiur-system
+  wait: false
